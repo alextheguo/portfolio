@@ -1,8 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import InstagramIcon from "./InstagramIcon";
+import { INSTAGRAM } from "../work";
 
 const BASE = "/concepts/1";
 
@@ -20,32 +23,57 @@ export default function CinematicHeader() {
   return (
     <div className="relative z-30">
       <div className="relative z-10 flex items-center justify-between px-5 py-5 text-[11px] font-bold tracking-[2px] text-white sm:px-8 sm:py-7">
-        <Link href={BASE} onClick={() => setOpen(false)} className="transition-opacity hover:opacity-60">
+        <Link
+          href={BASE}
+          onClick={() => setOpen(false)}
+          className="flex items-center gap-3 transition-opacity hover:opacity-60"
+        >
+          {/* The mark is dark on transparent; invert it to white for the dark theme. */}
+          <Image
+            src="/logo-mark.png"
+            alt=""
+            width={34}
+            height={34}
+            priority
+            className="h-[30px] w-[30px] brightness-0 invert sm:h-[34px] sm:w-[34px]"
+          />
           ALEXANDER GUO
         </Link>
 
-        <nav className="hidden gap-7 sm:flex">
-          {CINEMATIC_LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={`transition-colors hover:text-white ${
-                pathname === link.href ? "text-white" : "text-white/55"
-              }`}
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav>
+        <div className="flex items-center gap-5 sm:gap-7">
+          <nav className="hidden gap-7 sm:flex">
+            {CINEMATIC_LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`transition-colors hover:text-white ${
+                  pathname === link.href ? "text-white" : "text-white/55"
+                }`}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
 
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          aria-expanded={open}
-          className="py-2 sm:hidden"
-        >
-          {open ? "CLOSE" : "MENU"}
-        </button>
+          <a
+            href={INSTAGRAM}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Instagram"
+            className="-m-1 p-1 text-white/80 transition-colors hover:text-white"
+          >
+            <InstagramIcon size={17} />
+          </a>
+
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            className="py-2 sm:hidden"
+          >
+            {open ? "CLOSE" : "MENU"}
+          </button>
+        </div>
       </div>
 
       {open && (

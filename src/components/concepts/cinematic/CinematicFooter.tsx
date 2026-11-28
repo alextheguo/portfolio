@@ -1,3 +1,4 @@
+import InstagramIcon from "./InstagramIcon";
 import { EMAIL, INSTAGRAM } from "../work";
 
 export default function CinematicFooter() {
@@ -14,9 +15,10 @@ export default function CinematicFooter() {
           href={INSTAGRAM}
           target="_blank"
           rel="noopener noreferrer"
-          className="transition-opacity hover:opacity-60"
+          className="flex items-center gap-2 transition-opacity hover:opacity-60"
         >
-          INSTAGRAM
+          <InstagramIcon size={15} />
+          @ALEXTHEGUO
         </a>
       </div>
       <div className="text-white/50">
