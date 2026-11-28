@@ -27,7 +27,11 @@ export const COMMERCIAL: Project[] = [
   { id: "aIQLkbTeDBg", title: "“A Little Nudge” | Blinkko" },
   { id: "Opp97cZHprc", title: "Cheetos x Maruchan | Flamin’ Hot® Instant Lunch" },
   { id: "_Sr9eyDxCcM", title: "“All the Time in the World” | Truffle Pig" },
-  { id: "QVqXPH-w6Zk", title: "“Hot Nerd” | Ditto AI" },
+  {
+    id: "QVqXPH-w6Zk",
+    title: "“Hot Nerd” | Ditto AI",
+    description: "1+ million views across socials in less than 24 hours.",
+  },
   { id: "QQAs6t2i9LM", title: "Sublimity – Find Your Pair Campaign | Onitsuka Tiger" },
   { id: "FzzhmVvXbpA", title: "Raincheck – Find Your Pair Campaign | Onitsuka Tiger" },
   { id: "f2MCBnZUSPc", title: "Records – Find Your Pair Campaign | Onitsuka Tiger" },
