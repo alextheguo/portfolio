@@ -4,29 +4,27 @@ import Image from "next/image";
 import Link from "next/link";
 import { youtubeThumb, handleThumbFallback } from "@/data/projects";
 import { useVideoLightbox } from "@/components/VideoLightboxProvider";
-import PlayReelButton from "./PlayReelButton";
-import CinematicHeader from "./cinematic/CinematicHeader";
-import CinematicFooter from "./cinematic/CinematicFooter";
-import { useTeaserPlayback } from "./cinematic/useTeaserPlayback";
-import { WORK } from "./work";
+import PlayReelButton from "@/components/PlayReelButton";
+import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
+import { useTeaserPlayback } from "@/components/useTeaserPlayback";
+import { WORK } from "@/data/work";
 
 const CATEGORIES = (["COMMERCIAL", "NARRATIVE", "ACTING"] as const).map((c) => ({
   label: c,
-  href: `/concepts/1/${c.toLowerCase()}`,
+  href: `/${c.toLowerCase()}`,
   count: WORK.filter((w) => w.category === c).length,
 }));
 
-// Concept 1: dark and cinematic. Name with the reel playing inside the
-// letters, then a full-bleed index of huge stacked titles over the work,
+// Homepage: the name with the reel playing inside the letters, then a full-bleed index of huge stacked titles over the work,
 // with a short muted teaser clip of the active project playing behind them.
-export default function CinematicConcept() {
+export default function HomePage() {
   const { openVideo } = useVideoLightbox();
   const { active, playing, setPlaying, activate, stop, containerRef, targetRefs, videoRefs } =
     useTeaserPlayback(0);
 
   return (
-    <div className="min-h-screen bg-[#0b0b0b] text-white selection:bg-[#ffd964] selection:text-[#0b0b0b]">
-      <style>{"body{background:#0b0b0b}"}</style>
+    <div className="min-h-screen bg-[#0b0b0b] text-white">
       {/* HERO: reel masked inside the name */}
       <section className="relative flex h-[100svh] min-h-[560px] flex-col overflow-hidden">
         <video
@@ -45,7 +43,7 @@ export default function CinematicConcept() {
           </h1>
         </div>
 
-        <CinematicHeader />
+        <SiteHeader />
 
         <div className="relative z-10 mt-auto flex items-end justify-between px-5 pb-20 sm:px-8 sm:pb-8">
           <div className="flex flex-col gap-1 text-[11px] font-bold tracking-[2px] text-white/60">
@@ -176,7 +174,7 @@ export default function CinematicConcept() {
         </div>
       </section>
 
-      <CinematicFooter />
+      <SiteFooter />
     </div>
   );
 }

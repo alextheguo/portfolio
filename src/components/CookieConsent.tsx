@@ -33,10 +33,10 @@ export default function CookieConsent() {
   if (!visible) return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 flex flex-col items-start gap-4 border-t border-[#222121]/12 bg-[#ffd964] px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-14">
-      <p className="max-w-[560px] text-[13px] leading-[1.6] font-semibold text-[#222121]/75">
+    <div className="fixed inset-x-0 bottom-0 z-40 flex flex-col items-start gap-4 border-t border-white/12 bg-[#0b0b0b]/95 px-5 py-5 backdrop-blur sm:flex-row sm:items-center sm:justify-between sm:px-8">
+      <p className="max-w-[560px] text-[13px] leading-[1.6] font-medium text-white/70">
         This site uses YouTube video embeds and basic analytics, which may set cookies. See the{" "}
-        <Link href="/privacy" className="border-b-2 border-[#222121]/35">
+        <Link href="/privacy" className="border-b border-white/40 text-white">
           Privacy Policy
         </Link>{" "}
         for details.
@@ -44,7 +44,7 @@ export default function CookieConsent() {
       <button
         type="button"
         onClick={accept}
-        className="shrink-0 rounded-full bg-[#222121] px-5 py-2.5 text-xs font-bold tracking-[1px] text-[#ffd964]"
+        className="shrink-0 rounded-full bg-white px-5 py-2.5 text-xs font-bold tracking-[1px] text-[#0b0b0b] transition-colors hover:bg-[#ffd964]"
       >
         GOT IT
       </button>

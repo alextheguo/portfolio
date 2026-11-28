@@ -4,19 +4,18 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import InstagramIcon from "./InstagramIcon";
-import { INSTAGRAM } from "../work";
+import InstagramIcon from "@/components/InstagramIcon";
+import { INSTAGRAM } from "@/data/work";
 
-const BASE = "/concepts/1";
-
-export const CINEMATIC_LINKS = [
-  { label: "COMMERCIAL", href: `${BASE}/commercial` },
-  { label: "NARRATIVE", href: `${BASE}/narrative` },
-  { label: "ACTING", href: `${BASE}/acting` },
-  { label: "CONTACT", href: `${BASE}#contact` },
+// Every page ends with the contact footer, so Contact jumps to it in place.
+const NAV_LINKS = [
+  { label: "COMMERCIAL", href: "/commercial" },
+  { label: "NARRATIVE", href: "/narrative" },
+  { label: "ACTING", href: "/acting" },
+  { label: "CONTACT", href: "#contact" },
 ];
 
-export default function CinematicHeader() {
+export default function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -24,7 +23,7 @@ export default function CinematicHeader() {
     <div className="relative z-30">
       <div className="relative z-10 flex items-center justify-between px-5 py-5 text-[11px] font-bold tracking-[2px] text-white sm:px-8 sm:py-7">
         <Link
-          href={BASE}
+          href="/"
           onClick={() => setOpen(false)}
           className="flex items-center gap-3 transition-opacity hover:opacity-60"
         >
@@ -42,7 +41,7 @@ export default function CinematicHeader() {
 
         <div className="flex items-center gap-5 sm:gap-7">
           <nav className="hidden gap-7 sm:flex">
-            {CINEMATIC_LINKS.map((link) => (
+            {NAV_LINKS.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
@@ -81,7 +80,7 @@ export default function CinematicHeader() {
 
       {open && (
         <nav className="menu-enter fixed inset-0 z-0 flex flex-col justify-center gap-1 bg-[#0b0b0b]/80 px-5 backdrop-blur-xl sm:hidden">
-          {CINEMATIC_LINKS.map((link, i) => (
+          {NAV_LINKS.map((link, i) => (
             <Link
               key={link.href}
               href={link.href}

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-// Drives the muted teaser clips in Concept 1. On a mouse, the hovered item
+// Drives the muted teaser clips behind the work lists. On a mouse, the hovered item
 // plays; on touch screens, the item nearest the middle of the screen plays
 // while the container is in view. Clips preload once the container is
 // about a screen away, so playback starts the instant an item activates.

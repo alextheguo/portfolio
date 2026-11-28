@@ -15,7 +15,7 @@ export default function OpengraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
-          background: "#ffd964",
+          background: "#0b0b0b",
           padding: "0 80px",
         }}
       >
@@ -25,7 +25,7 @@ export default function OpengraphImage() {
             fontWeight: 900,
             letterSpacing: "-4px",
             lineHeight: 0.9,
-            color: "#222121",
+            color: "#ffffff",
             fontFamily: "sans-serif",
           }}
         >
@@ -37,7 +37,7 @@ export default function OpengraphImage() {
             fontWeight: 900,
             letterSpacing: "-4px",
             lineHeight: 0.9,
-            color: "#222121",
+            color: "#ffffff",
             fontFamily: "sans-serif",
           }}
         >
@@ -51,13 +51,13 @@ export default function OpengraphImage() {
             marginTop: 32,
           }}
         >
-          <div style={{ width: 56, height: 6, background: "#222121" }} />
+          <div style={{ width: 56, height: 6, background: "#ffd964" }} />
           <div
             style={{
               fontSize: 28,
               fontWeight: 700,
               letterSpacing: "3px",
-              color: "#222121",
+              color: "#ffffff",
               fontFamily: "sans-serif",
             }}
           >

@@ -1,26 +1,29 @@
 import Link from "next/link";
-import Header from "@/components/Header";
+import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
 
 export default function NotFound() {
   return (
-    <div className="border-t border-[#222121]/12">
-      <Header />
+    <div className="flex min-h-screen flex-col">
+      <SiteHeader />
 
-      <div className="flex flex-col items-start gap-6 px-6 py-24 sm:px-14">
-        <h1 className="font-black leading-[0.85] tracking-[-2px] text-[clamp(48px,11vw,120px)] sm:tracking-[-5px]">
+      <div className="flex flex-1 flex-col items-start gap-6 px-5 pt-14 pb-24 sm:px-8 sm:pt-20">
+        <h1 className="text-[clamp(52px,13vw,220px)] leading-[0.82] font-black tracking-[-0.06em]">
           404
         </h1>
-        <p className="max-w-[420px] text-sm font-semibold leading-[1.65] text-[#222121]/70">
+        <p className="max-w-[420px] text-[15px] leading-[1.65] font-medium text-white/65">
           This page doesn&apos;t exist. It might have been moved, or the link might be
           incorrect.
         </p>
         <Link
           href="/"
-          className="mt-2 inline-block w-fit border-b-2 border-[#222121]/35 text-[15px] font-bold"
+          className="mt-2 text-[11px] font-bold tracking-[2px] transition-colors hover:text-[#ffd964]"
         >
-          Back to home
+          BACK TO HOME →
         </Link>
       </div>
+
+      <SiteFooter />
     </div>
   );
 }

@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { youtubeThumb, handleThumbFallback } from "@/data/projects";
 import { useVideoLightbox } from "@/components/VideoLightboxProvider";
-import CinematicHeader from "./CinematicHeader";
-import CinematicFooter from "./CinematicFooter";
-import { useTeaserPlayback } from "./useTeaserPlayback";
-import { WORK, type WorkItem } from "../work";
+import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
+import { useTeaserPlayback } from "@/components/useTeaserPlayback";
+import { WORK, type WorkItem } from "@/data/work";
 
 const ORDER: WorkItem["category"][] = ["COMMERCIAL", "NARRATIVE", "ACTING"];
 
@@ -17,10 +17,10 @@ const WATCH_LABEL: Record<WorkItem["category"], string> = {
   ACTING: "WATCH REEL",
 };
 
-// One category of Concept 1 (commercial, narrative or acting): a huge
+// A category page (commercial, narrative or acting): a huge
 // title, then a clean grid where each card plays its teaser clip on hover
 // (or when centered on touch screens) and opens the full film on click.
-export default function CinematicCategory({ category }: { category: WorkItem["category"] }) {
+export default function CategoryPage({ category }: { category: WorkItem["category"] }) {
   const { openVideo } = useVideoLightbox();
   const items = WORK.filter((w) => w.category === category);
   const { playing, setPlaying, activate, stop, containerRef, targetRefs, videoRefs } =
@@ -30,9 +30,8 @@ export default function CinematicCategory({ category }: { category: WorkItem["ca
   const single = items.length === 1;
 
   return (
-    <div className="min-h-screen bg-[#0b0b0b] text-white selection:bg-[#ffd964] selection:text-[#0b0b0b]">
-      <style>{"body{background:#0b0b0b}"}</style>
-      <CinematicHeader />
+    <div className="min-h-screen bg-[#0b0b0b] text-white">
+      <SiteHeader />
 
       <div className="px-5 pt-14 pb-10 sm:px-8 sm:pt-20 sm:pb-16">
         <div className="text-[11px] font-bold tracking-[2px] text-white/50">
@@ -130,7 +129,7 @@ export default function CinematicCategory({ category }: { category: WorkItem["ca
       </section>
 
       <Link
-        href={`/concepts/1/${next.toLowerCase()}`}
+        href={`/${next.toLowerCase()}`}
         className="group block border-t border-white/12 px-5 py-16 sm:px-8 sm:py-24"
       >
         <div className="text-[11px] font-bold tracking-[2px] text-white/50">NEXT</div>
@@ -139,7 +138,7 @@ export default function CinematicCategory({ category }: { category: WorkItem["ca
         </div>
       </Link>
 
-      <CinematicFooter />
+      <SiteFooter />
     </div>
   );
 }
