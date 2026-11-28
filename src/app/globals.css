@@ -138,3 +138,13 @@ body {
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+/* Redesign concepts: quick crossfade when a preview image swaps. */
+@media (prefers-reduced-motion: no-preference) {
+  .concept-fade {
+    animation: concept-fade 450ms ease-out backwards;
+  }
+}
+@keyframes concept-fade {
+  from { opacity: 0; }
+}
