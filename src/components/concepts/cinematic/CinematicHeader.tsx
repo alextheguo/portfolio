@@ -46,10 +46,13 @@ export default function CinematicHeader() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`transition-colors hover:text-white ${
+                className={`flex items-center gap-2 transition-colors hover:text-white ${
                   pathname === link.href ? "text-white" : "text-white/55"
                 }`}
               >
+                {pathname === link.href && (
+                  <span aria-hidden="true" className="h-[5px] w-[5px] rounded-full bg-[#ffd964]" />
+                )}
                 {link.label}
               </Link>
             ))}

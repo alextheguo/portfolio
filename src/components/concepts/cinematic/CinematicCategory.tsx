@@ -23,7 +23,7 @@ export default function CinematicCategory({ category }: { category: WorkItem["ca
   const single = items.length === 1;
 
   return (
-    <div className="min-h-screen bg-[#0b0b0b] text-white">
+    <div className="min-h-screen bg-[#0b0b0b] text-white selection:bg-[#ffd964] selection:text-[#0b0b0b]">
       <style>{"body{background:#0b0b0b}"}</style>
       <CinematicHeader />
 
@@ -84,7 +84,7 @@ export default function CinematicCategory({ category }: { category: WorkItem["ca
                   }`}
                 />
                 <span
-                  className={`absolute bottom-4 left-4 flex items-center gap-2 text-[11px] font-bold tracking-[2px] transition-opacity duration-200 sm:bottom-5 sm:left-5 ${
+                  className={`absolute bottom-4 left-4 flex items-center gap-2 text-[11px] font-bold tracking-[2px] text-[#ffd964] transition-opacity duration-200 sm:bottom-5 sm:left-5 ${
                     live ? "opacity-100" : "opacity-0"
                   }`}
                 >

@@ -25,7 +25,7 @@ export default function CinematicConcept() {
     useTeaserPlayback(0);
 
   return (
-    <div className="min-h-screen bg-[#0b0b0b] text-white">
+    <div className="min-h-screen bg-[#0b0b0b] text-white selection:bg-[#ffd964] selection:text-[#0b0b0b]">
       <style>{"body{background:#0b0b0b}"}</style>
       {/* HERO: reel masked inside the name */}
       <section className="relative flex h-[100svh] min-h-[560px] flex-col overflow-hidden">
@@ -134,7 +134,7 @@ export default function CinematicConcept() {
                   </span>
                   <span
                     className={`hidden shrink-0 text-[11px] font-bold tracking-[2px] transition-opacity duration-300 sm:inline ${
-                      i === active ? "opacity-70" : "opacity-0"
+                      i === active ? "text-[#ffd964] opacity-100" : "opacity-0"
                     }`}
                   >
                     {w.client ? w.client.toUpperCase() : w.category}
