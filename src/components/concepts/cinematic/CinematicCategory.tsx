@@ -10,6 +10,13 @@ import { WORK, type WorkItem } from "../work";
 
 const ORDER: WorkItem["category"][] = ["COMMERCIAL", "NARRATIVE", "ACTING"];
 
+// Hover label on each card, worded for what the category holds.
+const WATCH_LABEL: Record<WorkItem["category"], string> = {
+  COMMERCIAL: "WATCH COMMERCIAL",
+  NARRATIVE: "WATCH FILM",
+  ACTING: "WATCH REEL",
+};
+
 // One category of Concept 1 (commercial, narrative or acting): a huge
 // title, then a clean grid where each card plays its teaser clip on hover
 // (or when centered on touch screens) and opens the full film on click.
@@ -91,7 +98,7 @@ export default function CinematicCategory({ category }: { category: WorkItem["ca
                   <svg width="9" height="10" viewBox="0 0 14 16" fill="currentColor" aria-hidden="true">
                     <path d="M0 0L14 8L0 16V0Z" />
                   </svg>
-                  WATCH FILM
+                  {WATCH_LABEL[category]}
                 </span>
               </div>
 
