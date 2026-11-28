@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { youtubeThumb, handleThumbFallback } from "@/data/projects";
 import { useVideoLightbox } from "@/components/VideoLightboxProvider";
@@ -146,9 +147,23 @@ export default function CinematicConcept() {
       </section>
 
       {/* ABOUT */}
-      <section id="about" className="grid grid-cols-1 gap-12 px-5 py-28 sm:grid-cols-[1fr_2fr] sm:px-8 sm:py-40">
-        <div className="text-[11px] font-bold tracking-[2px] text-white/60">ABOUT</div>
-        <div className="flex flex-col gap-10">
+      <section
+        id="about"
+        className="grid grid-cols-1 items-start gap-10 px-5 py-28 sm:grid-cols-[minmax(0,1fr)_2fr] sm:gap-14 sm:px-8 sm:py-40"
+      >
+        <div className="flex flex-col gap-6">
+          <div className="text-[11px] font-bold tracking-[2px] text-white/60">ABOUT</div>
+          <div className="relative aspect-[4/5] w-full max-w-[420px] overflow-hidden bg-[#1a1a1a]">
+            <Image
+              src="/headshot.jpg"
+              alt="Alexander Guo"
+              fill
+              sizes="(min-width: 640px) 33vw, 100vw"
+              className="object-cover object-[50%_25%]"
+            />
+          </div>
+        </div>
+        <div className="flex flex-col gap-10 sm:pt-11">
           <p className="text-[clamp(28px,3.6vw,54px)] leading-[1.08] font-extrabold tracking-[-0.03em]">
             Chinese American filmmaker and actor based in Los Angeles, telling intimate stories on
             a cinematic scale.
