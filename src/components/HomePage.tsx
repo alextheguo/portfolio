@@ -110,7 +110,7 @@ export default function HomePage() {
               ))}
             </span>
           </div>
-          <ul className="flex flex-col">
+          <ul className="flex flex-col gap-3 sm:gap-5">
             {WORK.map((w, i) => (
               <li key={w.id}>
                 <button
