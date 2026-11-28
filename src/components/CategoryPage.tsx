@@ -93,7 +93,7 @@ export default function CategoryPage({ category }: { category: WorkItem["categor
                   }`}
                 />
                 <span
-                  className={`absolute bottom-4 left-4 flex items-center gap-2 text-[11px] font-bold tracking-[2px] text-[#ffd964] transition-opacity duration-200 sm:bottom-5 sm:left-5 ${
+                  className={`absolute bottom-4 left-4 flex items-center gap-2 text-[11px] font-bold tracking-[2px] text-[#ffd964] [text-shadow:0_1px_10px_rgba(0,0,0,0.85)] transition-opacity duration-200 sm:bottom-5 sm:left-5 ${
                     live ? "opacity-100" : "opacity-0"
                   }`}
                 >

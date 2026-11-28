@@ -25,7 +25,7 @@ export const COMMERCIAL: Project[] = [
       "Made it to Twitter trending, over 2 million views in 24 hours.",
   },
   { id: "aIQLkbTeDBg", title: "“A Little Nudge” | Blinkko" },
-  { id: "Opp97cZHprc", title: "Maruchan Instant Lunch, Flamin’ Hot® | Spot" },
+  { id: "Opp97cZHprc", title: "Cheetos x Maruchan | Flamin’ Hot® Instant Lunch Commercial" },
   { id: "_Sr9eyDxCcM", title: "“All the Time in the World” | Truffle Pig" },
   { id: "QVqXPH-w6Zk", title: "“Hot Nerd” | Ditto AI" },
   { id: "QQAs6t2i9LM", title: "Onitsuka Tiger – Sublimity | Find Your Pair Campaign" },
