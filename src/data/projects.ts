@@ -11,7 +11,8 @@ export const COMMERCIAL: Project[] = [
   {
     id: "MNLG_Ar2ujQ",
     title: "“TARS’ First Day” | Hypercard Expense",
-    description: "Partnered with celebrity actor Creed Bratton from the TV show The Office.",
+    description:
+      "Partnered with celebrity actor Creed Bratton from the TV show The Office. Hypercard has since been acquired by American Express.",
   },
   {
     id: "M5K1yRy69hs",
