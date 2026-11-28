@@ -4,61 +4,79 @@ import { useEffect, useRef, useState } from "react";
 import { youtubeThumb, handleThumbFallback } from "@/data/projects";
 import { useVideoLightbox } from "@/components/VideoLightboxProvider";
 import PlayReelButton from "./PlayReelButton";
-import TeaserVideo from "./TeaserVideo";
 import { EMAIL, INSTAGRAM, WORK } from "./work";
 
-// How long a title has to stay active before its teaser starts loading,
-// so sweeping down the list doesn't spin up a player per row.
-const TEASER_DELAY = 200;
-
 // Concept 1: dark and cinematic. Name with the reel playing inside the
-// letters, then a full-bleed index of huge stacked titles over the work.
+// letters, then a full-bleed index of huge stacked titles over the work,
+// with a short muted teaser clip of the active project playing behind them.
 export default function CinematicConcept() {
   const { openVideo } = useVideoLightbox();
   const [active, setActive] = useState(0);
-  const [teaser, setTeaser] = useState<string | null>(null);
+  // Index of the teaser that is actually playing, so it only fades in once
+  // it has frames to show (the blurred thumbnail covers until then).
+  const [playing, setPlaying] = useState<number | null>(null);
   const activeRef = useRef(0);
-  const teaserTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const reducedMotion = useRef(false);
   const sectionRef = useRef<HTMLElement>(null);
   const rowRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
 
   const activate = (i: number) => {
     activeRef.current = i;
     setActive(i);
-    clearTimeout(teaserTimer.current);
     if (reducedMotion.current) return;
-    teaserTimer.current = setTimeout(() => setTeaser(WORK[i].id), TEASER_DELAY);
+    videoRefs.current.forEach((v, j) => {
+      if (!v) return;
+      if (j === i) v.play().catch(() => {});
+      else v.pause();
+    });
   };
 
   const stopTeaser = () => {
-    clearTimeout(teaserTimer.current);
-    setTeaser(null);
+    videoRefs.current.forEach((v) => v?.pause());
+    setPlaying(null);
   };
 
   useEffect(() => {
     reducedMotion.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const timer = teaserTimer;
-    if (reducedMotion.current || !window.matchMedia("(hover: none)").matches) {
-      return () => clearTimeout(timer.current);
+    if (reducedMotion.current) return;
+    const section = sectionRef.current;
+    if (!section) return;
+
+    // Start downloading every clip once the list is about a screen away, so
+    // a teaser can start the instant its title is hovered.
+    const preload = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        videoRefs.current.forEach((v) => {
+          if (v && v.preload !== "auto") {
+            v.preload = "auto";
+            v.load();
+          }
+        });
+        preload.disconnect();
+      },
+      { rootMargin: "100% 0px" },
+    );
+    preload.observe(section);
+
+    if (!window.matchMedia("(hover: none)").matches) {
+      return () => preload.disconnect();
     }
 
     // Touch screens can't hover, so the title nearest the middle of the
     // screen becomes active as you scroll, and its teaser plays.
     let ticking = false;
-    let playing = false;
+    let inside = false;
     const update = () => {
       ticking = false;
-      const section = sectionRef.current;
-      if (!section) return;
       const vh = window.innerHeight;
       const rect = section.getBoundingClientRect();
       const inView = rect.top < vh * 0.5 && rect.bottom > vh * 0.5;
       if (!inView) {
-        if (playing) {
-          playing = false;
-          clearTimeout(timer.current);
-          setTeaser(null);
+        if (inside) {
+          inside = false;
+          stopTeaser();
         }
         return;
       }
@@ -73,8 +91,8 @@ export default function CinematicConcept() {
           nearest = i;
         }
       });
-      if (!playing || nearest !== activeRef.current) {
-        playing = true;
+      if (!inside || nearest !== activeRef.current) {
+        inside = true;
         activate(nearest);
       }
     };
@@ -87,8 +105,8 @@ export default function CinematicConcept() {
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
+      preload.disconnect();
       window.removeEventListener("scroll", onScroll);
-      clearTimeout(timer.current);
     };
   }, []);
 
@@ -156,7 +174,24 @@ export default function CinematicConcept() {
             }`}
           />
         ))}
-        {teaser && teaser === WORK[active].id && <TeaserVideo key={teaser} id={teaser} />}
+        {WORK.map((w, i) => (
+          <video
+            key={w.id}
+            ref={(el) => {
+              videoRefs.current[i] = el;
+            }}
+            src={w.teaser}
+            muted
+            loop
+            playsInline
+            preload="none"
+            aria-hidden="true"
+            onPlaying={() => setPlaying(i)}
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-200 ${
+              i === active && playing === i ? "opacity-100" : "opacity-0"
+            }`}
+          />
+        ))}
         <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/60 to-black/30" />
 
         <div className="relative z-10 flex min-h-[100svh] flex-col justify-center gap-10 px-5 py-24 sm:px-8">

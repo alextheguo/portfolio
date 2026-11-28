@@ -6,6 +6,8 @@ export type WorkItem = {
   client?: string;
   category: "COMMERCIAL" | "NARRATIVE" | "ACTING";
   description?: string;
+  // Short muted clip played behind the title (public/teasers/<id>.mp4).
+  teaser: string;
 };
 
 // "“TARS’ First Day” | Hypercard Expense" -> name "TARS' First Day", client "Hypercard Expense"
@@ -17,7 +19,7 @@ function split(title: string) {
   };
 }
 
-export const WORK: WorkItem[] = [
+const ITEMS: Omit<WorkItem, "teaser">[] = [
   ...COMMERCIAL.map((p) => ({
     id: p.id,
     ...split(p.title),
@@ -33,6 +35,8 @@ export const WORK: WorkItem[] = [
   { id: ACTING.dramatic.id, name: ACTING.dramatic.title, category: "ACTING" as const },
   { id: ACTING.comedic.id, name: ACTING.comedic.title, category: "ACTING" as const },
 ];
+
+export const WORK: WorkItem[] = ITEMS.map((w) => ({ ...w, teaser: `/teasers/${w.id}.mp4` }));
 
 export const EMAIL = "alextheguo@gmail.com";
 export const INSTAGRAM = "https://www.instagram.com/alextheguo/";
