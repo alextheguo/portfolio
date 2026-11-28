@@ -1,16 +1,45 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { youtubeThumb, handleThumbFallback } from "@/data/projects";
 import { useVideoLightbox } from "@/components/VideoLightboxProvider";
 import PlayReelButton from "./PlayReelButton";
+import TeaserVideo from "./TeaserVideo";
 import { EMAIL, INSTAGRAM, WORK } from "./work";
+
+// How long a title has to stay hovered before its teaser starts loading,
+// so sweeping down the list doesn't spin up a player per row.
+const TEASER_DELAY = 350;
 
 // Concept 1: dark and cinematic. Name with the reel playing inside the
 // letters, then a full-bleed index of huge stacked titles over the work.
 export default function CinematicConcept() {
   const { openVideo } = useVideoLightbox();
   const [active, setActive] = useState(0);
+  const [teaser, setTeaser] = useState<string | null>(null);
+  const teaserTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const teasersEnabled = useRef(false);
+
+  useEffect(() => {
+    // Hover teasers only on devices with a real pointer, and never for
+    // reduced-motion users. Touch devices keep the still thumbnails.
+    teasersEnabled.current =
+      window.matchMedia("(hover: hover)").matches &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return () => clearTimeout(teaserTimer.current);
+  }, []);
+
+  const activate = (i: number) => {
+    setActive(i);
+    clearTimeout(teaserTimer.current);
+    if (!teasersEnabled.current) return;
+    teaserTimer.current = setTimeout(() => setTeaser(WORK[i].id), TEASER_DELAY);
+  };
+
+  const stopTeaser = () => {
+    clearTimeout(teaserTimer.current);
+    setTeaser(null);
+  };
 
   return (
     <div className="min-h-screen bg-[#0b0b0b] text-white">
@@ -58,7 +87,7 @@ export default function CinematicConcept() {
       </section>
 
       {/* WORK: huge stacked titles over the active project */}
-      <section id="work" className="relative min-h-[100svh] overflow-hidden">
+      <section id="work" onMouseLeave={stopTeaser} className="relative min-h-[100svh] overflow-hidden">
         {WORK.map((w, i) => (
           <img
             key={w.id}
@@ -71,6 +100,7 @@ export default function CinematicConcept() {
             }`}
           />
         ))}
+        {teaser && teaser === WORK[active].id && <TeaserVideo key={teaser} id={teaser} />}
         <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/60 to-black/30" />
 
         <div className="relative z-10 flex min-h-[100svh] flex-col justify-center gap-10 px-5 py-24 sm:px-8">
@@ -82,8 +112,8 @@ export default function CinematicConcept() {
               <li key={w.id}>
                 <button
                   type="button"
-                  onMouseEnter={() => setActive(i)}
-                  onFocus={() => setActive(i)}
+                  onMouseEnter={() => activate(i)}
+                  onFocus={() => activate(i)}
                   onClick={() => openVideo({ src: w.id, title: w.name, type: "youtube" })}
                   className="group flex w-full items-baseline gap-4 text-left"
                 >
