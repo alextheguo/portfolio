@@ -10,7 +10,6 @@ export const CINEMATIC_LINKS = [
   { label: "COMMERCIAL", href: `${BASE}/commercial` },
   { label: "NARRATIVE", href: `${BASE}/narrative` },
   { label: "ACTING", href: `${BASE}/acting` },
-  { label: "ABOUT", href: `${BASE}#about` },
   { label: "CONTACT", href: `${BASE}#contact` },
 ];
 
