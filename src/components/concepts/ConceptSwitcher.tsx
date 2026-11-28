@@ -16,7 +16,7 @@ export default function ConceptSwitcher() {
           key={href}
           href={href}
           className={`flex h-7 w-7 items-center justify-center rounded-full transition-colors ${
-            pathname === href ? "bg-[#ffd964] text-[#111111]" : "hover:bg-white/15"
+            pathname === href || pathname?.startsWith(`${href}/`) ? "bg-[#ffd964] text-[#111111]" : "hover:bg-white/15"
           }`}
         >
           {i + 1}
