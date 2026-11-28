@@ -7,9 +7,9 @@ import PlayReelButton from "./PlayReelButton";
 import TeaserVideo from "./TeaserVideo";
 import { EMAIL, INSTAGRAM, WORK } from "./work";
 
-// How long a title has to stay hovered before its teaser starts loading,
+// How long a title has to stay active before its teaser starts loading,
 // so sweeping down the list doesn't spin up a player per row.
-const TEASER_DELAY = 350;
+const TEASER_DELAY = 200;
 
 // Concept 1: dark and cinematic. Name with the reel playing inside the
 // letters, then a full-bleed index of huge stacked titles over the work.
@@ -17,22 +17,17 @@ export default function CinematicConcept() {
   const { openVideo } = useVideoLightbox();
   const [active, setActive] = useState(0);
   const [teaser, setTeaser] = useState<string | null>(null);
+  const activeRef = useRef(0);
   const teaserTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const teasersEnabled = useRef(false);
-
-  useEffect(() => {
-    // Hover teasers only on devices with a real pointer, and never for
-    // reduced-motion users. Touch devices keep the still thumbnails.
-    teasersEnabled.current =
-      window.matchMedia("(hover: hover)").matches &&
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    return () => clearTimeout(teaserTimer.current);
-  }, []);
+  const reducedMotion = useRef(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const rowRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const activate = (i: number) => {
+    activeRef.current = i;
     setActive(i);
     clearTimeout(teaserTimer.current);
-    if (!teasersEnabled.current) return;
+    if (reducedMotion.current) return;
     teaserTimer.current = setTimeout(() => setTeaser(WORK[i].id), TEASER_DELAY);
   };
 
@@ -40,6 +35,62 @@ export default function CinematicConcept() {
     clearTimeout(teaserTimer.current);
     setTeaser(null);
   };
+
+  useEffect(() => {
+    reducedMotion.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timer = teaserTimer;
+    if (reducedMotion.current || !window.matchMedia("(hover: none)").matches) {
+      return () => clearTimeout(timer.current);
+    }
+
+    // Touch screens can't hover, so the title nearest the middle of the
+    // screen becomes active as you scroll, and its teaser plays.
+    let ticking = false;
+    let playing = false;
+    const update = () => {
+      ticking = false;
+      const section = sectionRef.current;
+      if (!section) return;
+      const vh = window.innerHeight;
+      const rect = section.getBoundingClientRect();
+      const inView = rect.top < vh * 0.5 && rect.bottom > vh * 0.5;
+      if (!inView) {
+        if (playing) {
+          playing = false;
+          clearTimeout(timer.current);
+          setTeaser(null);
+        }
+        return;
+      }
+      let nearest = 0;
+      let best = Infinity;
+      rowRefs.current.forEach((row, i) => {
+        if (!row) return;
+        const r = row.getBoundingClientRect();
+        const d = Math.abs(r.top + r.height / 2 - vh / 2);
+        if (d < best) {
+          best = d;
+          nearest = i;
+        }
+      });
+      if (!playing || nearest !== activeRef.current) {
+        playing = true;
+        activate(nearest);
+      }
+    };
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      clearTimeout(timer.current);
+    };
+  }, []);
 
   return (
     <div className="min-h-screen bg-[#0b0b0b] text-white">
@@ -87,7 +138,12 @@ export default function CinematicConcept() {
       </section>
 
       {/* WORK: huge stacked titles over the active project */}
-      <section id="work" onMouseLeave={stopTeaser} className="relative min-h-[100svh] overflow-hidden">
+      <section
+        id="work"
+        ref={sectionRef}
+        onPointerLeave={(e) => e.pointerType !== "touch" && stopTeaser()}
+        className="relative min-h-[100svh] overflow-hidden"
+      >
         {WORK.map((w, i) => (
           <img
             key={w.id}
@@ -111,8 +167,11 @@ export default function CinematicConcept() {
             {WORK.map((w, i) => (
               <li key={w.id}>
                 <button
+                  ref={(el) => {
+                    rowRefs.current[i] = el;
+                  }}
                   type="button"
-                  onMouseEnter={() => activate(i)}
+                  onPointerEnter={(e) => e.pointerType !== "touch" && activate(i)}
                   onFocus={() => activate(i)}
                   onClick={() => openVideo({ src: w.id, title: w.name, type: "youtube" })}
                   className="group flex w-full items-baseline gap-4 text-left"
