@@ -54,7 +54,7 @@ export const HOME_REEL_ID = "vpCQx8PgZYM";
 export const IN_DEVELOPMENT = {
   id: "EmhlCUrFKsU",
   title: "Neon Hearts",
-  logline: "A story set in a near-future dystopian society. Now in development.",
+  logline: "A suicide dark comedy meet-cute. Now in development.",
   videoLabel: "WATCH LAUNCH VIDEO",
 };
 
