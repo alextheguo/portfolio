@@ -16,7 +16,7 @@ export const COMMERCIAL: Project[] = [
   {
     id: "M5K1yRy69hs",
     title: "“Grandma’s Birthday”",
-    description: "1+ million views within 24 hours.",
+    description: "1.5+ million views across socials in less than 24 hours.",
   },
   {
     id: "NQYnhVdDC2I",
