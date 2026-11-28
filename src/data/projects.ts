@@ -28,9 +28,9 @@ export const COMMERCIAL: Project[] = [
   { id: "Opp97cZHprc", title: "Maruchan Instant Lunch, Flamin’ Hot® | Spot" },
   { id: "_Sr9eyDxCcM", title: "“All the Time in the World” | Truffle Pig" },
   { id: "QVqXPH-w6Zk", title: "“Hot Nerd” | Ditto AI" },
-  { id: "QQAs6t2i9LM", title: "Onitsuka Tiger — “Find Your Pair” | Sublimity" },
-  { id: "FzzhmVvXbpA", title: "Onitsuka Tiger — “Find Your Pair” | Raincheck" },
-  { id: "f2MCBnZUSPc", title: "Onitsuka Tiger — “Find Your Pair” | Records" },
+  { id: "QQAs6t2i9LM", title: "Onitsuka Tiger – Sublimity | Find Your Pair Campaign" },
+  { id: "FzzhmVvXbpA", title: "Onitsuka Tiger – Raincheck | Find Your Pair Campaign" },
+  { id: "f2MCBnZUSPc", title: "Onitsuka Tiger – Records | Find Your Pair Campaign" },
 ];
 
 // Newest first.
