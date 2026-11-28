@@ -28,15 +28,19 @@ export default function HomePage() {
       {/* HERO: reel masked inside the name */}
       <section className="relative flex h-[100svh] min-h-[560px] flex-col overflow-hidden">
         <video
-          className="absolute inset-0 h-full w-full object-cover"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover"
           src="/hero-reel.mp4"
           autoPlay
           muted
           loop
           playsInline
+          disablePictureInPicture
+          disableRemotePlayback
+          tabIndex={-1}
+          aria-hidden="true"
         />
         <div className="absolute inset-0 flex items-center bg-[#0b0b0b] mix-blend-multiply">
-          <h1 className="w-full px-3 text-center text-[15.8vw] leading-[0.8] font-black tracking-[-0.06em] whitespace-nowrap text-white sm:px-6 sm:text-[16.4vw]">
+          <h1 className="w-full px-3 text-center text-[15.8vw] leading-[0.8] font-black tracking-[-0.06em] whitespace-nowrap text-white sm:px-6 sm:text-[min(16.4vw,236px)]">
             ALEXANDER
             <br />
             GUO
@@ -45,7 +49,7 @@ export default function HomePage() {
 
         <SiteHeader />
 
-        <div className="relative z-10 mt-auto flex items-end justify-between px-5 pb-20 sm:px-8 sm:pb-8">
+        <div className="page-frame relative z-10 mt-auto flex items-end justify-between px-5 pb-20 sm:px-8 sm:pb-8">
           <div className="flex flex-col gap-1 text-[11px] font-bold tracking-[2px] text-white/60">
             <span>LOS ANGELES</span>
             <span className="hidden gap-3 sm:flex">
@@ -91,15 +95,18 @@ export default function HomePage() {
             playsInline
             preload="none"
             aria-hidden="true"
+            disablePictureInPicture
+            disableRemotePlayback
+            tabIndex={-1}
             onPlaying={() => setPlaying(i)}
-            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-200 ${
+            className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-200 ${
               i === active && playing === i ? "opacity-100" : "opacity-0"
             }`}
           />
         ))}
         <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/60 to-black/30" />
 
-        <div className="relative z-10 flex min-h-[100svh] flex-col justify-center gap-10 px-5 py-24 sm:px-8">
+        <div className="page-frame relative z-10 flex min-h-[100svh] flex-col justify-center gap-10 px-5 py-24 sm:px-8">
           <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 text-[11px] font-bold tracking-[2px]">
             <span className="text-white/60">SELECTED WORK ({String(WORK.length).padStart(2, "0")})</span>
             <span className="flex gap-5 sm:gap-7">
@@ -147,7 +154,7 @@ export default function HomePage() {
       {/* ABOUT */}
       <section
         id="about"
-        className="grid grid-cols-1 items-start gap-10 px-5 py-28 sm:grid-cols-[minmax(0,1fr)_2fr] sm:gap-14 sm:px-8 sm:py-40"
+        className="page-frame grid grid-cols-1 items-start gap-10 px-5 py-28 sm:grid-cols-[minmax(0,1fr)_2fr] sm:gap-14 sm:px-8 sm:py-40"
       >
         <div className="flex flex-col gap-6">
           <div className="text-[11px] font-bold tracking-[2px] text-white/60">ABOUT</div>
@@ -156,7 +163,7 @@ export default function HomePage() {
               src="/headshot.jpg"
               alt="Alexander Guo"
               fill
-              sizes="(min-width: 640px) 33vw, 100vw"
+              sizes="(min-width: 640px) 420px, 100vw"
               className="object-cover object-[50%_25%]"
             />
           </div>

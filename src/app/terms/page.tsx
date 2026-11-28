@@ -14,7 +14,7 @@ export default function TermsPage() {
     <div className="min-h-screen">
       <SiteHeader />
 
-      <div className="px-5 pt-14 pb-10 sm:px-8 sm:pt-20">
+      <div className="page-frame px-5 pt-14 pb-10 sm:px-8 sm:pt-20">
         <h1 className="font-black leading-[0.85] tracking-[-2px] text-[clamp(40px,9vw,88px)] sm:tracking-[-5px]">
           TERMS &amp; CONDITIONS
         </h1>
@@ -23,7 +23,7 @@ export default function TermsPage() {
         </p>
       </div>
 
-      <div className="flex max-w-[720px] flex-col gap-8 px-5 pb-24 sm:px-8">
+      <div className="page-frame flex flex-col gap-8 px-5 pb-24 sm:px-8 [&>section]:max-w-[720px]">
         <section className="flex flex-col gap-3">
           <h2 className="text-xl font-extrabold tracking-[-0.5px]">Acceptance</h2>
           <p className="text-[15px] leading-[1.75] font-semibold text-white/75">

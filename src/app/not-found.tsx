@@ -7,8 +7,8 @@ export default function NotFound() {
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
 
-      <div className="flex flex-1 flex-col items-start gap-6 px-5 pt-14 pb-24 sm:px-8 sm:pt-20">
-        <h1 className="text-[clamp(52px,13vw,220px)] leading-[0.82] font-black tracking-[-0.06em]">
+      <div className="page-frame flex flex-1 flex-col items-start gap-6 px-5 pt-14 pb-24 sm:px-8 sm:pt-20">
+        <h1 className="text-[clamp(52px,13vw,187px)] leading-[0.82] font-black tracking-[-0.06em]">
           404
         </h1>
         <p className="max-w-[420px] text-[15px] leading-[1.65] font-medium text-white/65">

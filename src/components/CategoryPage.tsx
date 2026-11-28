@@ -33,18 +33,18 @@ export default function CategoryPage({ category }: { category: WorkItem["categor
     <div className="min-h-screen bg-[#0b0b0b] text-white">
       <SiteHeader />
 
-      <div className="px-5 pt-14 pb-10 sm:px-8 sm:pt-20 sm:pb-16">
+      <div className="page-frame px-5 pt-14 pb-10 sm:px-8 sm:pt-20 sm:pb-16">
         <div className="text-[11px] font-bold tracking-[2px] text-white/50">
           {String(items.length).padStart(2, "0")} {items.length === 1 ? "FILM" : "FILMS"}
         </div>
-        <h1 className="mt-3 text-[clamp(52px,13vw,220px)] leading-[0.82] font-black tracking-[-0.06em]">
+        <h1 className="mt-3 text-[clamp(52px,13vw,187px)] leading-[0.82] font-black tracking-[-0.06em]">
           {category}
         </h1>
       </div>
 
       <section
         ref={containerRef}
-        className="grid grid-cols-1 gap-x-5 gap-y-12 px-5 pb-24 sm:grid-cols-2 sm:gap-y-16 sm:px-8 sm:pb-32"
+        className="page-frame grid grid-cols-1 gap-x-5 gap-y-12 px-5 pb-24 sm:grid-cols-2 sm:gap-y-16 sm:px-8 sm:pb-32"
       >
         {items.map((w, i) => {
           const featured = i === 0 && (single || items.length > 2);
@@ -84,8 +84,11 @@ export default function CategoryPage({ category }: { category: WorkItem["categor
                   playsInline
                   preload="none"
                   aria-hidden="true"
+                  disablePictureInPicture
+                  disableRemotePlayback
+                  tabIndex={-1}
                   onPlaying={() => setPlaying(i)}
-                  className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-200 ${
+                  className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-200 ${
                     live ? "opacity-100" : "opacity-0"
                   }`}
                 />
@@ -94,7 +97,13 @@ export default function CategoryPage({ category }: { category: WorkItem["categor
                     live ? "opacity-100" : "opacity-0"
                   }`}
                 >
-                  <svg width="9" height="10" viewBox="0 0 14 16" fill="currentColor" aria-hidden="true">
+                  <svg
+                    width="9"
+                    height="10"
+                    viewBox="0 0 14 16"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
                     <path d="M0 0L14 8L0 16V0Z" />
                   </svg>
                   {WATCH_LABEL[category]}
@@ -128,13 +137,12 @@ export default function CategoryPage({ category }: { category: WorkItem["categor
         })}
       </section>
 
-      <Link
-        href={`/${next.toLowerCase()}`}
-        className="group block border-t border-white/12 px-5 py-16 sm:px-8 sm:py-24"
-      >
-        <div className="text-[11px] font-bold tracking-[2px] text-white/50">NEXT</div>
-        <div className="mt-3 text-[clamp(44px,9vw,150px)] leading-[0.85] font-black tracking-[-0.06em] text-white/30 transition-colors duration-300 group-hover:text-white">
-          {next} →
+      <Link href={`/${next.toLowerCase()}`} className="group block border-t border-white/12">
+        <div className="page-frame px-5 py-16 sm:px-8 sm:py-24">
+          <div className="text-[11px] font-bold tracking-[2px] text-white/50">NEXT</div>
+          <div className="mt-3 text-[clamp(44px,9vw,130px)] leading-[0.85] font-black tracking-[-0.06em] text-white/30 transition-colors duration-300 group-hover:text-white">
+            {next} →
+          </div>
         </div>
       </Link>
 

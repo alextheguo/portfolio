@@ -24,6 +24,26 @@ body {
   color: var(--background);
 }
 
+/* Content stops growing at 1440px and centers, so the layout keeps the same
+   proportions on large monitors. Backgrounds and video stay full-bleed. */
+@utility page-frame {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1440px;
+}
+
+/* Background videos (no `controls`) are decorative footage, so hide any
+   built-in play/seek overlay a browser might draw on them, e.g. iOS's play
+   button when Low Power Mode blocks autoplay. The lightbox player keeps its
+   controls. */
+video:not([controls])::-webkit-media-controls,
+video:not([controls])::-webkit-media-controls-panel,
+video:not([controls])::-webkit-media-controls-overlay-play-button,
+video:not([controls])::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  -webkit-appearance: none;
+}
+
 /* Page-to-page transitions. */
 @media (prefers-reduced-motion: no-preference) {
   .page-enter {

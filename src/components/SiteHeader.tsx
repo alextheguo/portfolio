@@ -21,7 +21,7 @@ export default function SiteHeader() {
 
   return (
     <div className="relative z-30">
-      <div className="relative z-10 flex items-center justify-between px-5 py-5 text-[11px] font-bold tracking-[2px] text-white sm:px-8 sm:py-7">
+      <div className="page-frame relative z-10 flex items-center justify-between px-5 py-5 text-[11px] font-bold tracking-[2px] text-white sm:px-8 sm:py-7">
         <Link
           href="/"
           onClick={() => setOpen(false)}
