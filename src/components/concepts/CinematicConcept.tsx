@@ -52,7 +52,7 @@ export default function CinematicConcept() {
             <span>LOS ANGELES</span>
             <span className="hidden gap-3 sm:flex">
               {CATEGORIES.map((c) => (
-                <Link key={c.href} href={c.href} className="transition-colors hover:text-white">
+                <Link key={c.href} href={c.href} className="transition-colors hover:text-[#ffd964]">
                   {c.label}
                 </Link>
               ))}
@@ -106,7 +106,7 @@ export default function CinematicConcept() {
             <span className="text-white/60">SELECTED WORK ({String(WORK.length).padStart(2, "0")})</span>
             <span className="flex gap-5 sm:gap-7">
               {CATEGORIES.map((c) => (
-                <Link key={c.href} href={c.href} className="transition-opacity hover:opacity-60">
+                <Link key={c.href} href={c.href} className="transition-colors hover:text-[#ffd964]">
                   {c.label} <span className="text-white/45">({c.count})</span>
                 </Link>
               ))}

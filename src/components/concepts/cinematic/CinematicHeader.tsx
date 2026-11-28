@@ -46,7 +46,7 @@ export default function CinematicHeader() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`flex items-center gap-2 transition-colors hover:text-white ${
+                className={`flex items-center gap-2 transition-colors hover:text-[#ffd964] ${
                   pathname === link.href ? "text-white" : "text-white/55"
                 }`}
               >
@@ -63,7 +63,7 @@ export default function CinematicHeader() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Instagram"
-            className="-m-1 p-1 text-white/80 transition-colors hover:text-white"
+            className="-m-1 p-1 text-white/80 transition-colors hover:text-[#ffd964]"
           >
             <InstagramIcon size={17} />
           </a>
