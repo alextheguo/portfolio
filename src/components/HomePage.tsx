@@ -5,6 +5,7 @@ import Link from "next/link";
 import { youtubeThumb, handleThumbFallback } from "@/data/projects";
 import { useVideoLightbox } from "@/components/VideoLightboxProvider";
 import PlayReelButton from "@/components/PlayReelButton";
+import InDevelopment from "@/components/InDevelopment";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { useTeaserPlayback } from "@/components/useTeaserPlayback";
@@ -150,6 +151,8 @@ export default function HomePage() {
           </ul>
         </div>
       </section>
+
+      <InDevelopment />
 
       {/* ABOUT */}
       <section

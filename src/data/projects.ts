@@ -50,6 +50,14 @@ export const ACTING = {
 
 export const HOME_REEL_ID = "vpCQx8PgZYM";
 
+// What's next: the project currently in development, shown on the homepage.
+export const IN_DEVELOPMENT = {
+  id: "EmhlCUrFKsU",
+  title: "Neon Hearts",
+  logline: "A story set in a near-future dystopian society. Now in development.",
+  videoLabel: "WATCH LAUNCH VIDEO",
+};
+
 export function youtubeThumb(id: string) {
   return `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;
 }
