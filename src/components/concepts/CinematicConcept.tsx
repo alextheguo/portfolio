@@ -137,7 +137,7 @@ export default function CinematicConcept() {
                       i === active ? "text-[#ffd964] opacity-100" : "opacity-0"
                     }`}
                   >
-                    {w.client ? w.client.toUpperCase() : w.category}
+                    {w.category}
                   </span>
                 </button>
               </li>
