@@ -22,9 +22,15 @@ export function useVideoLightbox() {
 }
 
 export default function VideoLightboxProvider({ children }: { children: React.ReactNode }) {
-  const [video, setVideo] = useState<LightboxVideo | null>(null);
+  const [video, setVideo] = useState<(LightboxVideo & { startMuted: boolean }) | null>(null);
 
-  const openVideo = useCallback((v: LightboxVideo) => setVideo(v), []);
+  // Phones block autoplay with sound, which leaves the player paused. Starting
+  // muted there lets it play right away; tapping the player turns sound on.
+  const openVideo = useCallback(
+    (v: LightboxVideo) =>
+      setVideo({ ...v, startMuted: window.matchMedia("(hover: none)").matches }),
+    [],
+  );
   const closeVideo = useCallback(() => setVideo(null), []);
 
   useEffect(() => {
@@ -46,7 +52,10 @@ export default function VideoLightboxProvider({ children }: { children: React.Re
     <VideoLightboxContext.Provider value={{ openVideo }}>
       {children}
       {video && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#0b0b0b]/95 backdrop-blur-md" onClick={closeVideo}>
+        <div
+          className="fixed inset-0 z-50 overflow-y-auto bg-[#0b0b0b]/95 backdrop-blur-md"
+          onClick={closeVideo}
+        >
           <button
             type="button"
             onClick={closeVideo}
@@ -72,12 +81,13 @@ export default function VideoLightboxProvider({ children }: { children: React.Re
                     className="h-full w-full bg-black"
                     controls
                     autoPlay
+                    muted={video.startMuted}
                     playsInline
                     title={video.title}
                   />
                 ) : (
                   <iframe
-                    src={`https://www.youtube.com/embed/${video.src}?autoplay=1&controls=1&rel=0&modestbranding=1&playsinline=1`}
+                    src={`https://www.youtube.com/embed/${video.src}?autoplay=1&controls=1&rel=0&modestbranding=1&playsinline=1${video.startMuted ? "&mute=1" : ""}`}
                     className="h-full w-full border-0"
                     allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
                     allowFullScreen
