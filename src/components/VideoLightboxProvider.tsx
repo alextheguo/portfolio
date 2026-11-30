@@ -1,7 +1,8 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import CleanYouTubePlayer from "@/components/CleanYouTubePlayer";
+import { preconnect } from "react-dom";
+import CleanYouTubePlayer, { loadYouTubeApi } from "@/components/CleanYouTubePlayer";
 import { videoAspect } from "@/data/projects";
 
 type LightboxVideo = {
@@ -25,9 +26,24 @@ export function useVideoLightbox() {
 
 export default function VideoLightboxProvider({ children }: { children: React.ReactNode }) {
   const [video, setVideo] = useState<LightboxVideo | null>(null);
+  // Open the connection to YouTube early, so the player starts faster.
+  preconnect("https://www.youtube.com");
 
   const openVideo = useCallback((v: LightboxVideo) => setVideo(v), []);
   const closeVideo = useCallback(() => setVideo(null), []);
+
+  // Load YouTube's player API once the page has settled, so opening a video
+  // only has to fetch the video itself.
+  useEffect(() => {
+    const warm = () => void loadYouTubeApi();
+    // Safari has no requestIdleCallback.
+    if (typeof window.requestIdleCallback === "function") {
+      const handle = window.requestIdleCallback(warm, { timeout: 2500 });
+      return () => window.cancelIdleCallback(handle);
+    }
+    const timer = window.setTimeout(warm, 1500);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     if (!video) return;

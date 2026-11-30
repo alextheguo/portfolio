@@ -53,7 +53,9 @@ const ENDED = 0;
 
 let apiPromise: Promise<YTNamespace> | null = null;
 
-function loadYouTubeApi() {
+// Also called once the page is idle, so the API is already loaded by the time
+// someone opens a video and playback starts sooner.
+export function loadYouTubeApi() {
   if (apiPromise) return apiPromise;
   apiPromise = new Promise((resolve) => {
     if (window.YT?.Player) return resolve(window.YT);
@@ -109,6 +111,9 @@ export default function CleanYouTubePlayer({ id, title }: { id: string; title: s
   );
   const startedRef = useRef(false);
   const fallbackRef = useRef<(() => void) | null>(null);
+  // Set only if the browser refuses to start the video even muted (iPhone in
+  // Low Power Mode), so a play button is shown instead of the loading ring.
+  const [needsTap, setNeedsTap] = useState(false);
 
   // Create the player.
   useEffect(() => {
@@ -149,11 +154,17 @@ export default function CleanYouTubePlayer({ id, title }: { id: string; title: s
             // (Safari on Mac, some phones) leaves the player paused or
             // unstarted, so fall back to muted playback with "tap for sound".
             const fallBack = () => {
-              if (cancelled || fellBack || startedRef.current) return;
+              if (cancelled || startedRef.current) return;
+              if (fellBack) {
+                // Already tried muted and it still won't start.
+                setNeedsTap(true);
+                return;
+              }
               fellBack = true;
               e.target.mute();
               e.target.playVideo();
               setMuted(true);
+              timers.push(window.setTimeout(fallBack, 2500));
             };
             fallbackRef.current = fallBack;
             timers.push(
@@ -182,6 +193,7 @@ export default function CleanYouTubePlayer({ id, title }: { id: string; title: s
               setPaused(true);
               setTime(0);
               setStarted(false);
+              setNeedsTap(true);
             }
           },
         },
@@ -212,6 +224,8 @@ export default function CleanYouTubePlayer({ id, title }: { id: string; title: s
         setPaused(true);
         setTime(0);
         setStarted(false);
+        // Finished: show the play button to watch again, not a loading ring.
+        setNeedsTap(true);
       } else {
         setTime(t);
       }
@@ -320,7 +334,9 @@ export default function CleanYouTubePlayer({ id, title }: { id: string; title: s
   }, []);
   useEffect(() => () => window.clearTimeout(hideTimer.current), []);
 
-  const controlsShown = paused || controlsVisible;
+  // Nothing to control until the video is playing.
+  const controlsShown = started && (paused || controlsVisible);
+  const loading = !started && !needsTap;
   const full = fullscreen || expanded;
   // Filling a portrait phone screen with a landscape video: turn the player
   // sideways, so it fills the screen once the phone is turned.
@@ -376,7 +392,15 @@ export default function CleanYouTubePlayer({ id, title }: { id: string; title: s
             aria-label={paused ? `Play ${title}` : `Pause ${title}`}
             className="absolute inset-0 flex items-center justify-center"
           >
-            {paused && (
+            {/* Opening a video plays it straight away: a quiet loading ring
+                until the first frame, and a play button only once paused. */}
+            {loading && (
+              <span
+                aria-hidden="true"
+                className="h-9 w-9 animate-spin rounded-full border-2 border-white/20 border-t-white/80"
+              />
+            )}
+            {!loading && paused && (
               <span className="flex h-16 w-16 items-center justify-center rounded-full border border-white/80 bg-black/30 text-white backdrop-blur-sm">
                 <svg
                   width="16"
