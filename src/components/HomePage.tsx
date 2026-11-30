@@ -54,20 +54,10 @@ export default function HomePage() {
         <SiteHeader />
 
         <div className="page-frame relative z-10 mt-auto flex items-end justify-between px-5 pb-20 sm:px-8 sm:pb-8">
-          <div className="flex flex-col gap-1 text-[11px] font-bold tracking-[2px] text-white/60">
-            {/* What he does: directing and acting lead, the rest supports. */}
-            <span className="text-[13px] font-black text-white">DIRECTOR &amp; ACTOR</span>
-            {/* Wraps between roles only, never inside "Creative Director". */}
-            {/* One role per line on phones, a single dotted line on wider screens. */}
-            <span className="flex flex-col leading-[1.6] sm:flex-row sm:gap-x-[0.5em]">
-              {ALSO_ROLES.map((role, i) => (
-                <span key={role} className="whitespace-nowrap">
-                  {role.toUpperCase()}
-                  {i < ALSO_ROLES.length - 1 && <span className="hidden sm:inline"> ·</span>}
-                </span>
-              ))}
-            </span>
-          </div>
+          {/* What he does, at a glance. The other roles are listed under About. */}
+          <span className="text-[13px] font-black tracking-[2px] text-white">
+            DIRECTOR &amp; ACTOR
+          </span>
           <PlayReelButton className="text-white" />
         </div>
       </section>
