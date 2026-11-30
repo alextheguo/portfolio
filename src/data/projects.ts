@@ -15,25 +15,24 @@ export const COMMERCIAL: Project[] = [
     title: "“TARS’ First Day” | Hypercard Expense",
     description:
       "Partnered with celebrity actor Creed Bratton from the TV show The Office. Hypercard has since been acquired by American Express.",
-    credits: ["Writer", "Director", "Producer", "Editor", "VFX"],
+    credits: ["Writer / Creative Director", "Director", "Producer", "Editor", "VFX"],
   },
   {
     id: "M5K1yRy69hs",
     title: "“Grandma’s Birthday”",
     description: "1.5+ million views across socials in less than 24 hours.",
-    credits: ["Writer / Creative", "Director", "Editor", "VFX Supervisor"],
+    credits: ["Writer / Creative Director", "Director", "Editor", "VFX Supervisor"],
   },
   {
     id: "NQYnhVdDC2I",
     title: "BOTsession | LEMMA",
-    description:
-      "Made it to Twitter trending, over 2 million views in 24 hours.",
-    credits: ["Writer", "Director", "Editor", "VFX"],
+    description: "Made it to Twitter trending, over 2 million views in 24 hours.",
+    credits: ["Writer / Creative Director", "Director", "Editor", "VFX"],
   },
   {
     id: "aIQLkbTeDBg",
     title: "“A Little Nudge” | Blinkko",
-    credits: ["Writer", "Director", "VFX Supervisor", "VFX Artist"],
+    credits: ["Writer / Creative Director", "Director", "VFX Supervisor", "VFX Artist"],
   },
   {
     id: "Opp97cZHprc",
@@ -43,28 +42,28 @@ export const COMMERCIAL: Project[] = [
   {
     id: "_Sr9eyDxCcM",
     title: "“All the Time in the World” | Truffle Pig",
-    credits: ["Writer", "Director", "Producer", "Editor", "VFX"],
+    credits: ["Writer / Creative Director", "Director", "Producer", "Editor", "VFX"],
   },
   {
     id: "QVqXPH-w6Zk",
     title: "“Hot Nerd” | Ditto AI",
     description: "1+ million views across socials in less than 24 hours.",
-    credits: ["Writer", "Director", "Producer", "Editor", "VFX"],
+    credits: ["Writer / Creative Director", "Director", "Producer", "Editor", "VFX"],
   },
   {
     id: "QQAs6t2i9LM",
     title: "Sublimity – Find Your Pair Campaign | Onitsuka Tiger",
-    credits: ["Writer", "Director", "Producer", "Actor", "Editor", "VFX"],
+    credits: ["Writer / Creative Director", "Director", "Producer", "Actor", "Editor", "VFX"],
   },
   {
     id: "FzzhmVvXbpA",
     title: "Raincheck – Find Your Pair Campaign | Onitsuka Tiger",
-    credits: ["Writer", "Director", "Producer", "Actor", "Editor", "VFX"],
+    credits: ["Writer / Creative Director", "Director", "Producer", "Actor", "Editor", "VFX"],
   },
   {
     id: "f2MCBnZUSPc",
     title: "Records – Find Your Pair Campaign | Onitsuka Tiger",
-    credits: ["Writer", "Director", "Producer", "Actor", "Editor", "VFX"],
+    credits: ["Writer / Creative Director", "Director", "Producer", "Actor", "Editor", "VFX"],
   },
 ];
 
@@ -91,6 +90,22 @@ export const IN_DEVELOPMENT = {
   logline: "A suicide dark comedy meet-cute. Now in development.",
   videoLabel: "WATCH LAUNCH VIDEO",
 };
+
+// Each video's true shape (width / height), from its YouTube source, so the
+// player shows the whole frame. Anything not listed is 16:9.
+const VIDEO_ASPECT: Record<string, number> = {
+  M5K1yRy69hs: 3840 / 1920, // Grandma's Birthday
+  NQYnhVdDC2I: 3240 / 2160, // BOTsession
+  aIQLkbTeDBg: 2880 / 2160, // A Little Nudge
+  _Sr9eyDxCcM: 2960 / 2160, // All the Time in the World
+  "QVqXPH-w6Zk": 1828 / 1332, // Hot Nerd
+  "R-of3WR9EVg": 2048 / 1080, // Veins
+  EmhlCUrFKsU: 2880 / 2160, // Neon Hearts launch video
+};
+
+export function videoAspect(id: string) {
+  return VIDEO_ASPECT[id] ?? 16 / 9;
+}
 
 export function youtubeThumb(id: string) {
   return `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`;

@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import CleanYouTubePlayer from "@/components/CleanYouTubePlayer";
+import { videoAspect } from "@/data/projects";
 
 type LightboxVideo = {
   src: string;
@@ -23,15 +24,9 @@ export function useVideoLightbox() {
 }
 
 export default function VideoLightboxProvider({ children }: { children: React.ReactNode }) {
-  const [video, setVideo] = useState<(LightboxVideo & { startMuted: boolean }) | null>(null);
+  const [video, setVideo] = useState<LightboxVideo | null>(null);
 
-  // Phones block autoplay with sound, which leaves the player paused. Starting
-  // muted there lets it play right away; tapping the player turns sound on.
-  const openVideo = useCallback(
-    (v: LightboxVideo) =>
-      setVideo({ ...v, startMuted: window.matchMedia("(hover: none)").matches }),
-    [],
-  );
+  const openVideo = useCallback((v: LightboxVideo) => setVideo(v), []);
   const closeVideo = useCallback(() => setVideo(null), []);
 
   useEffect(() => {
@@ -76,24 +71,25 @@ export default function VideoLightboxProvider({ children }: { children: React.Re
                 video.details ? "max-w-[1400px] lg:flex-row lg:items-center lg:gap-12" : "max-w-5xl"
               }`}
             >
-              <div className="aspect-video w-full lg:max-w-[calc((100svh-80px)*16/9)] lg:min-w-0 lg:flex-1">
+              {/* Sized to the video's own shape, and never taller than the screen. */}
+              <div
+                className="mx-auto w-full lg:min-w-0 lg:flex-1"
+                style={{
+                  aspectRatio: videoAspect(video.src),
+                  maxWidth: `calc((100svh - 140px) * ${videoAspect(video.src).toFixed(4)})`,
+                }}
+              >
                 {video.type === "local" ? (
                   <video
                     src={video.src}
                     className="h-full w-full bg-black"
                     controls
                     autoPlay
-                    muted={video.startMuted}
                     playsInline
                     title={video.title}
                   />
                 ) : (
-                  <CleanYouTubePlayer
-                    key={video.src}
-                    id={video.src}
-                    title={video.title}
-                    startMuted={video.startMuted}
-                  />
+                  <CleanYouTubePlayer key={video.src} id={video.src} title={video.title} />
                 )}
               </div>
               {video.details && <VideoDetails title={video.title} {...video.details} />}

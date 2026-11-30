@@ -1,14 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { youtubeThumb, handleThumbFallback } from "@/data/projects";
+import { youtubeThumb, handleThumbFallback, videoAspect } from "@/data/projects";
 
 // Just the footage: YouTube's own UI (title bar, logo, "watch on YouTube",
 // pause and end-screen suggestions) is kept out of view and out of reach, and
 // the site draws its own controls.
 //
-// How: the iframe is three times taller than the visible 16:9 box and centered
-// on it. YouTube letterboxes the video in the middle of the iframe, which is
+// How: the visible box has the video's own shape, and the iframe is three
+// times taller than it and centered on it. YouTube letterboxes the video in the middle of the iframe, which is
 // exactly the visible box, while its overlays sit at the iframe's top and
 // bottom edges, clipped away. The iframe never receives pointer events.
 
@@ -47,6 +47,7 @@ declare global {
 }
 
 const PLAYING = 1;
+const BUFFERING = 3;
 const PAUSED = 2;
 const ENDED = 0;
 
@@ -74,15 +75,7 @@ function formatTime(seconds: number) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-export default function CleanYouTubePlayer({
-  id,
-  title,
-  startMuted,
-}: {
-  id: string;
-  title: string;
-  startMuted: boolean;
-}) {
+export default function CleanYouTubePlayer({ id, title }: { id: string; title: string }) {
   const shellRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<YTPlayer | null>(null);
@@ -90,7 +83,9 @@ export default function CleanYouTubePlayer({
 
   const [started, setStarted] = useState(false);
   const [paused, setPaused] = useState(true);
-  const [muted, setMuted] = useState(startMuted);
+  const [muted, setMuted] = useState(false);
+  const stateRef = useRef(-1);
+  const ratio = videoAspect(id);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [controlsVisible, setControlsVisible] = useState(true);
@@ -106,6 +101,7 @@ export default function CleanYouTubePlayer({
     const frame = frameRef.current;
     if (!frame) return;
     let cancelled = false;
+    let fallbackTimer: number | undefined;
     const mount = document.createElement("div");
     frame.appendChild(mount);
 
@@ -124,15 +120,26 @@ export default function CleanYouTubePlayer({
           iv_load_policy: 3,
           playsinline: 1,
           modestbranding: 1,
-          mute: startMuted ? 1 : 0,
           origin: window.location.origin,
         },
         events: {
           onReady: (e) => {
             setDuration(e.target.getDuration());
             e.target.playVideo();
+            // Sound on by default. Browsers that refuse to autoplay with sound
+            // (iPhone, Safari) leave the player sitting unstarted, so fall back
+            // to muted playback with a "tap for sound" button.
+            fallbackTimer = window.setTimeout(() => {
+              if (cancelled) return;
+              if (stateRef.current !== PLAYING && stateRef.current !== BUFFERING) {
+                e.target.mute();
+                e.target.playVideo();
+                setMuted(true);
+              }
+            }, 1500);
           },
           onStateChange: (e) => {
+            stateRef.current = e.data;
             if (e.data === PLAYING) {
               setStarted(true);
               setPaused(false);
@@ -154,11 +161,12 @@ export default function CleanYouTubePlayer({
 
     return () => {
       cancelled = true;
+      window.clearTimeout(fallbackTimer);
       playerRef.current?.destroy();
       playerRef.current = null;
       frame.replaceChildren();
     };
-  }, [id, startMuted]);
+  }, [id]);
 
   // Track progress, and stop just before the end so YouTube's end screen of
   // suggested videos never appears.
@@ -260,8 +268,11 @@ export default function CleanYouTubePlayer({
       }`}
     >
       <div
-        className="relative aspect-video w-full overflow-hidden"
-        style={fullscreen ? { width: "min(100vw, 177.78vh)" } : undefined}
+        className="relative w-full overflow-hidden"
+        style={{
+          aspectRatio: ratio,
+          ...(fullscreen ? { width: `min(100vw, ${(ratio * 100).toFixed(2)}vh)` } : {}),
+        }}
       >
         <div
           ref={frameRef}
