@@ -6,18 +6,18 @@ import { useVideoLightbox } from "@/components/VideoLightboxProvider";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { useTeaserPlayback } from "@/components/useTeaserPlayback";
-import { WORK, workVideo, type WorkItem } from "@/data/work";
+import { WORK, categoryHref, workVideo, type WorkItem } from "@/data/work";
 
-const ORDER: WorkItem["category"][] = ["COMMERCIAL", "NARRATIVE", "ACTING"];
+const ORDER: WorkItem["category"][] = ["COMMERCIAL", "SHORT FILMS", "ACTING"];
 
 // Hover label on each card, worded for what the category holds.
 const WATCH_LABEL: Record<WorkItem["category"], string> = {
   COMMERCIAL: "WATCH COMMERCIAL",
-  NARRATIVE: "WATCH FILM",
+  "SHORT FILMS": "WATCH FILM",
   ACTING: "WATCH REEL",
 };
 
-// A category page (commercial, narrative or acting): a huge
+// A category page (commercial, short films or acting): a huge
 // title, then a clean grid where each card plays its teaser clip on hover
 // (or when centered on touch screens) and opens the full film on click.
 export default function CategoryPage({ category }: { category: WorkItem["category"] }) {
@@ -137,7 +137,7 @@ export default function CategoryPage({ category }: { category: WorkItem["categor
         })}
       </section>
 
-      <Link href={`/${next.toLowerCase()}`} className="group block border-t border-white/12">
+      <Link href={categoryHref(next)} className="group block border-t border-white/12">
         <div className="page-frame px-5 py-16 sm:px-8 sm:py-24">
           <div className="text-[11px] font-bold tracking-[2px] text-white/50">NEXT</div>
           <div className="mt-3 text-[clamp(44px,9vw,130px)] leading-[0.85] font-black tracking-[-0.06em] text-white/30 transition-colors duration-300 group-hover:text-white">

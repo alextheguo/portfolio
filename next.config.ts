@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
       { source: "/about", destination: "/#about", permanent: false },
       { source: "/contact-1", destination: "/#contact", permanent: false },
       { source: "/reel", destination: "/", permanent: false },
+      { source: "/narrative", destination: "/short-films", permanent: true },
       // Old links to the redesign previews.
       { source: "/concepts/1", destination: "/", permanent: false },
       { source: "/concepts/1/:slug", destination: "/:slug", permanent: false },

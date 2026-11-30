@@ -10,7 +10,7 @@ import { INSTAGRAM } from "@/data/work";
 // Every page ends with the contact footer, so Contact jumps to it in place.
 const NAV_LINKS = [
   { label: "COMMERCIAL", href: "/commercial" },
-  { label: "NARRATIVE", href: "/narrative" },
+  { label: "SHORT FILMS", href: "/short-films" },
   { label: "ACTING", href: "/acting" },
   { label: "CONTACT", href: "#contact" },
 ];

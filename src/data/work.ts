@@ -4,7 +4,7 @@ export type WorkItem = {
   id: string;
   name: string;
   client?: string;
-  category: "COMMERCIAL" | "NARRATIVE" | "ACTING";
+  category: "COMMERCIAL" | "SHORT FILMS" | "ACTING";
   description?: string;
   credits?: string[];
   // Short muted clip played behind the title (public/teasers/<id>.mp4).
@@ -31,7 +31,7 @@ const ITEMS: Omit<WorkItem, "teaser">[] = [
   ...NARRATIVE.map((p) => ({
     id: p.id,
     ...split(p.title),
-    category: "NARRATIVE" as const,
+    category: "SHORT FILMS" as const,
     description: p.description,
     credits: p.credits,
   })),
@@ -40,6 +40,11 @@ const ITEMS: Omit<WorkItem, "teaser">[] = [
 ];
 
 export const WORK: WorkItem[] = ITEMS.map((w) => ({ ...w, teaser: `/teasers/${w.id}.mp4` }));
+
+// "SHORT FILMS" -> "/short-films"
+export function categoryHref(category: WorkItem["category"]) {
+  return `/${category.toLowerCase().replace(/ /g, "-")}`;
+}
 
 export const EMAIL = "alextheguo@gmail.com";
 export const INSTAGRAM = "https://www.instagram.com/alextheguo/";

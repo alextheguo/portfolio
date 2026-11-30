@@ -9,11 +9,11 @@ import InDevelopment from "@/components/InDevelopment";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { useTeaserPlayback } from "@/components/useTeaserPlayback";
-import { WORK, workVideo } from "@/data/work";
+import { WORK, categoryHref, workVideo } from "@/data/work";
 
-const CATEGORIES = (["COMMERCIAL", "NARRATIVE", "ACTING"] as const).map((c) => ({
+const CATEGORIES = (["COMMERCIAL", "SHORT FILMS", "ACTING"] as const).map((c) => ({
   label: c,
-  href: `/${c.toLowerCase()}`,
+  href: categoryHref(c),
   count: WORK.filter((w) => w.category === c).length,
 }));
 
