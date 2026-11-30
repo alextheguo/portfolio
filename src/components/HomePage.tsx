@@ -18,7 +18,7 @@ const CATEGORIES = (["COMMERCIAL", "SHORT FILMS", "ACTING"] as const).map((c) =>
 }));
 
 // Directing and acting are the headline; these are the other hats he wears.
-const ALSO_ROLES = ["Writer", "Editor", "Creative Director", "VFX"];
+const ALSO_ROLES = ["Writer / Creative Director", "Editor", "VFX"];
 
 // Homepage: the name with the reel playing inside the letters, then a full-bleed index of huge stacked titles over the work,
 // with a short muted teaser clip of the active project playing behind them.
@@ -58,20 +58,13 @@ export default function HomePage() {
             {/* What he does: directing and acting lead, the rest supports. */}
             <span className="text-[13px] font-black text-white">DIRECTOR &amp; ACTOR</span>
             {/* Wraps between roles only, never inside "Creative Director". */}
-            <span className="mb-2 flex max-w-[240px] flex-wrap gap-x-[0.5em] leading-[1.6] sm:max-w-none">
+            {/* One role per line on phones, a single dotted line on wider screens. */}
+            <span className="flex flex-col leading-[1.6] sm:flex-row sm:gap-x-[0.5em]">
               {ALSO_ROLES.map((role, i) => (
                 <span key={role} className="whitespace-nowrap">
                   {role.toUpperCase()}
-                  {i < ALSO_ROLES.length - 1 && " ·"}
+                  {i < ALSO_ROLES.length - 1 && <span className="hidden sm:inline"> ·</span>}
                 </span>
-              ))}
-            </span>
-            <span>LOS ANGELES</span>
-            <span className="hidden gap-3 sm:flex">
-              {CATEGORIES.map((c) => (
-                <Link key={c.href} href={c.href} className="transition-colors hover:text-[#ffd964]">
-                  {c.label}
-                </Link>
               ))}
             </span>
           </div>
