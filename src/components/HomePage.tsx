@@ -17,6 +17,9 @@ const CATEGORIES = (["COMMERCIAL", "SHORT FILMS", "ACTING"] as const).map((c) =>
   count: WORK.filter((w) => w.category === c).length,
 }));
 
+// Directing and acting are the headline; these are the other hats he wears.
+const ALSO_ROLES = ["Writer", "Editor", "Creative Director", "VFX"];
+
 // Homepage: the name with the reel playing inside the letters, then a full-bleed index of huge stacked titles over the work,
 // with a short muted teaser clip of the active project playing behind them.
 export default function HomePage() {
@@ -52,6 +55,17 @@ export default function HomePage() {
 
         <div className="page-frame relative z-10 mt-auto flex items-end justify-between px-5 pb-20 sm:px-8 sm:pb-8">
           <div className="flex flex-col gap-1 text-[11px] font-bold tracking-[2px] text-white/60">
+            {/* What he does: directing and acting lead, the rest supports. */}
+            <span className="text-[13px] font-black text-white">DIRECTOR &amp; ACTOR</span>
+            {/* Wraps between roles only, never inside "Creative Director". */}
+            <span className="mb-2 flex max-w-[240px] flex-wrap gap-x-[0.5em] leading-[1.6] sm:max-w-none">
+              {ALSO_ROLES.map((role, i) => (
+                <span key={role} className="whitespace-nowrap">
+                  {role.toUpperCase()}
+                  {i < ALSO_ROLES.length - 1 && " ·"}
+                </span>
+              ))}
+            </span>
             <span>LOS ANGELES</span>
             <span className="hidden gap-3 sm:flex">
               {CATEGORIES.map((c) => (
@@ -109,7 +123,9 @@ export default function HomePage() {
 
         <div className="page-frame relative z-10 flex min-h-[100svh] flex-col justify-center gap-10 px-5 py-24 sm:px-8">
           <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 text-[11px] font-bold tracking-[2px]">
-            <span className="text-white/60">SELECTED WORK ({String(WORK.length).padStart(2, "0")})</span>
+            <span className="text-white/60">
+              SELECTED WORK ({String(WORK.length).padStart(2, "0")})
+            </span>
             <span className="flex gap-5 sm:gap-7">
               {CATEGORIES.map((c) => (
                 <Link key={c.href} href={c.href} className="transition-colors hover:text-[#ffd964]">
@@ -175,33 +191,48 @@ export default function HomePage() {
           <p className="text-[clamp(28px,3.6vw,54px)] leading-[1.08] font-extrabold tracking-[-0.03em]">
             Deeply human stories in larger&#8209;than&#8209;life worlds.
           </p>
+          <div className="max-w-[620px] border-t border-white/12 pt-7">
+            <div className="text-[clamp(26px,3vw,40px)] leading-[0.95] font-black tracking-[-0.04em] uppercase">
+              Director <span className="text-white/30">&amp;</span> Actor
+            </div>
+            <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2.5 text-[14px] font-medium text-white/70">
+              <li className="text-[11px] font-bold tracking-[2px] text-white/50 self-center">
+                ALSO
+              </li>
+              {ALSO_ROLES.map((role) => (
+                <li key={role} className="flex items-center gap-2.5">
+                  <span className="h-1 w-1 rounded-full bg-[#ffd964]" aria-hidden="true" />
+                  {role}
+                </li>
+              ))}
+            </ul>
+          </div>
           <div className="flex max-w-[620px] flex-col gap-5 text-[15px] leading-[1.75] font-medium text-white/65">
             <p>
               Alexander Guo is a Chinese American filmmaker and actor based in Los Angeles and a
-              graduate of USC’s School of Cinematic Arts. Coming from a background in sketch
-              comedy, he loves finding humor in uncomfortable situations and sincerity in the
-              absurd. His work often lives somewhere between comedy and drama.
+              graduate of USC’s School of Cinematic Arts. Coming from a background in sketch comedy,
+              he loves finding humor in uncomfortable situations and sincerity in the absurd. His
+              work often lives somewhere between comedy and drama.
             </p>
             <p>
-              As a filmmaker, Alexander is drawn to telling deeply human stories in
-              larger-than-life worlds. Whether it’s a period piece, a futuristic cyberpunk city, or
-              something completely fantastical, he’s most interested in the people who inhabit
-              those worlds and the relationships they share. He loves making things that feel epic
-              in scale but intimate at heart.
+              As a filmmaker, Alexander is drawn to telling deeply human stories in larger-than-life
+              worlds. Whether it’s a period piece, a futuristic cyberpunk city, or something
+              completely fantastical, he’s most interested in the people who inhabit those worlds
+              and the relationships they share. He loves making things that feel epic in scale but
+              intimate at heart.
             </p>
             <p>
-              His work spans independent films, commercials, and visual effects, with
-              collaborations including Warner Bros., Netflix, and Zach King. He has had the
-              opportunity to direct talent such as Creed Bratton, and his commercial work has
-              reached millions of viewers across social media. His VFX work has also been featured
-              at the National Film Festival for Talented Youth and on platforms like ALTER.
+              His work spans independent films, commercials, and visual effects, with collaborations
+              including Warner Bros., Netflix, and Zach King. He has had the opportunity to direct
+              talent such as Creed Bratton, and his commercial work has reached millions of viewers
+              across social media. His VFX work has also been featured at the National Film Festival
+              for Talented Youth and on platforms like ALTER.
             </p>
             <p>
-              Outside of directing, Alexander is also an actor represented by the Daniel Hoff
-              Agency and has appeared in numerous short films and national commercials. When he’s
-              not on set, you’ll probably find him at the gym. He previously competed in
-              collegiate boxing at USC and is currently developing his first independent feature
-              film.
+              Outside of directing, Alexander is also an actor represented by the Daniel Hoff Agency
+              and has appeared in numerous short films and national commercials. When he’s not on
+              set, you’ll probably find him at the gym. He previously competed in collegiate boxing
+              at USC and is currently developing his first independent feature film.
             </p>
           </div>
         </div>

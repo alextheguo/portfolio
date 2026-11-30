@@ -17,11 +17,11 @@ export const metadata: Metadata = {
     template: "%s",
   },
   description:
-    "Alexander Guo is a director and actor based in Los Angeles working across narrative film, national commercials, and VFX.",
+    "Alexander Guo is a Los Angeles director and actor who also writes, edits, creative directs, and creates VFX for short films and national commercials.",
   openGraph: {
     title: "Alexander Guo | Director & Actor",
     description:
-      "Alexander Guo is a director and actor based in Los Angeles working across narrative film, national commercials, and VFX.",
+      "Alexander Guo is a Los Angeles director and actor who also writes, edits, creative directs, and creates VFX for short films and national commercials.",
     url: "https://alexguofilm.com",
     siteName: "Alexander Guo",
     type: "website",
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Alexander Guo | Director & Actor",
     description:
-      "Alexander Guo is a director and actor based in Los Angeles working across narrative film, national commercials, and VFX.",
+      "Alexander Guo is a Los Angeles director and actor who also writes, edits, creative directs, and creates VFX for short films and national commercials.",
   },
   robots: {
     index: true,
