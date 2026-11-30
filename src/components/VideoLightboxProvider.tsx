@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import CleanYouTubePlayer from "@/components/CleanYouTubePlayer";
 
 type LightboxVideo = {
   src: string;
@@ -38,7 +39,8 @@ export default function VideoLightboxProvider({ children }: { children: React.Re
 
     document.body.style.overflow = "hidden";
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeVideo();
+      // In fullscreen, Escape only leaves fullscreen.
+      if (e.key === "Escape" && !document.fullscreenElement) closeVideo();
     };
     window.addEventListener("keydown", onKeyDown);
 
@@ -86,12 +88,11 @@ export default function VideoLightboxProvider({ children }: { children: React.Re
                     title={video.title}
                   />
                 ) : (
-                  <iframe
-                    src={`https://www.youtube.com/embed/${video.src}?autoplay=1&controls=1&rel=0&modestbranding=1&playsinline=1${video.startMuted ? "&mute=1" : ""}`}
-                    className="h-full w-full border-0"
-                    allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-                    allowFullScreen
+                  <CleanYouTubePlayer
+                    key={video.src}
+                    id={video.src}
                     title={video.title}
+                    startMuted={video.startMuted}
                   />
                 )}
               </div>
