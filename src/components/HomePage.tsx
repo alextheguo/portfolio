@@ -173,14 +173,37 @@ export default function HomePage() {
         </div>
         <div className="flex flex-col gap-10 sm:pt-11">
           <p className="text-[clamp(28px,3.6vw,54px)] leading-[1.08] font-extrabold tracking-[-0.03em]">
-            Chinese American filmmaker and actor based in Los Angeles, telling intimate stories on
-            a cinematic scale.
+            Deeply human stories in larger&#8209;than&#8209;life worlds.
           </p>
-          <p className="max-w-[620px] text-[15px] leading-[1.75] font-medium text-white/65">
-            Rooted in sketch comedy, the work lives between comedy and drama. Collaborations
-            include Warner Bros., Netflix, Zach King, and Creed Bratton. Represented by the
-            Daniel Hoff Agency. Currently leading a first independent feature.
-          </p>
+          <div className="flex max-w-[620px] flex-col gap-5 text-[15px] leading-[1.75] font-medium text-white/65">
+            <p>
+              Alexander Guo is a Chinese American filmmaker and actor based in Los Angeles and a
+              graduate of USC’s School of Cinematic Arts. Coming from a background in sketch
+              comedy, he loves finding humor in uncomfortable situations and sincerity in the
+              absurd. His work often lives somewhere between comedy and drama.
+            </p>
+            <p>
+              As a filmmaker, Alexander is drawn to telling deeply human stories in
+              larger-than-life worlds. Whether it’s a period piece, a futuristic cyberpunk city, or
+              something completely fantastical, he’s most interested in the people who inhabit
+              those worlds and the relationships they share. He loves making things that feel epic
+              in scale but intimate at heart.
+            </p>
+            <p>
+              His work spans independent films, commercials, and visual effects, with
+              collaborations including Warner Bros., Netflix, and Zach King. He has had the
+              opportunity to direct talent such as Creed Bratton, and his commercial work has
+              reached millions of viewers across social media. His VFX work has also been featured
+              at the National Film Festival for Talented Youth and on platforms like ALTER.
+            </p>
+            <p>
+              Outside of directing, Alexander is also an actor represented by the Daniel Hoff
+              Agency and has appeared in numerous short films and national commercials. When he’s
+              not on set, you’ll probably find him at the gym. He previously competed in
+              collegiate boxing at USC and is currently developing his first independent feature
+              film.
+            </p>
+          </div>
         </div>
       </section>
 
