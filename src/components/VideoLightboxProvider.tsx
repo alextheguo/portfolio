@@ -50,7 +50,7 @@ export default function VideoLightboxProvider({ children }: { children: React.Re
       {children}
       {video && (
         <div
-          className="fixed inset-0 z-50 overflow-y-auto bg-[#0b0b0b]/95 backdrop-blur-md"
+          className="fixed inset-0 z-50 overflow-y-auto bg-[#0b0b0b]/[0.97]"
           onClick={closeVideo}
         >
           <button

@@ -89,19 +89,34 @@ export default function CleanYouTubePlayer({ id, title }: { id: string; title: s
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [controlsVisible, setControlsVisible] = useState(true);
+  // Real browser fullscreen, where the browser allows it on an element.
   const [fullscreen, setFullscreen] = useState(false);
-  // Only ever mounted after a click, so reading the document here is safe.
-  // (iPhone Safari can't fullscreen an element; the button is hidden there.)
+  // iPhone Safari only lets its own video player go fullscreen, and the video
+  // is inside YouTube's frame, so there the player fills the screen itself.
+  const [expanded, setExpanded] = useState(false);
+  // Only ever mounted after a click, so reading the browser here is safe.
   const [canFullscreen] = useState(
     () => typeof document !== "undefined" && Boolean(document.fullscreenEnabled),
   );
+  const [isIOS] = useState(
+    () =>
+      typeof navigator !== "undefined" &&
+      (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)),
+  );
+  const [portrait, setPortrait] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(orientation: portrait)").matches,
+  );
+  const startedRef = useRef(false);
+  const fallbackRef = useRef<(() => void) | null>(null);
 
   // Create the player.
   useEffect(() => {
     const frame = frameRef.current;
     if (!frame) return;
     let cancelled = false;
-    let fallbackTimer: number | undefined;
+    const timers: number[] = [];
+    let fellBack = false;
     const mount = document.createElement("div");
     frame.appendChild(mount);
 
@@ -120,26 +135,40 @@ export default function CleanYouTubePlayer({ id, title }: { id: string; title: s
           iv_load_policy: 3,
           playsinline: 1,
           modestbranding: 1,
+          // iPhones never allow a video in a frame to start with sound, so
+          // start muted there and offer "tap for sound".
+          mute: isIOS ? 1 : 0,
           origin: window.location.origin,
         },
         events: {
           onReady: (e) => {
             setDuration(e.target.getDuration());
+            if (isIOS) setMuted(true);
             e.target.playVideo();
-            // Sound on by default. Browsers that refuse to autoplay with sound
-            // (iPhone, Safari) leave the player sitting unstarted, so fall back
-            // to muted playback with a "tap for sound" button.
-            fallbackTimer = window.setTimeout(() => {
-              if (cancelled) return;
-              if (stateRef.current !== PLAYING && stateRef.current !== BUFFERING) {
-                e.target.mute();
-                e.target.playVideo();
-                setMuted(true);
-              }
-            }, 1500);
+            // Sound on by default. A browser that refuses to start with sound
+            // (Safari on Mac, some phones) leaves the player paused or
+            // unstarted, so fall back to muted playback with "tap for sound".
+            const fallBack = () => {
+              if (cancelled || fellBack || startedRef.current) return;
+              fellBack = true;
+              e.target.mute();
+              e.target.playVideo();
+              setMuted(true);
+            };
+            fallbackRef.current = fallBack;
+            timers.push(
+              window.setTimeout(() => {
+                // Still loading counts as allowed; give it longer.
+                if (stateRef.current !== BUFFERING) fallBack();
+              }, 1500),
+              window.setTimeout(fallBack, 4000),
+            );
           },
           onStateChange: (e) => {
             stateRef.current = e.data;
+            // Paused before it ever played means the browser blocked it.
+            if (e.data === PAUSED && !startedRef.current) fallbackRef.current?.();
+            if (e.data === PLAYING) startedRef.current = true;
             if (e.data === PLAYING) {
               setStarted(true);
               setPaused(false);
@@ -161,12 +190,12 @@ export default function CleanYouTubePlayer({ id, title }: { id: string; title: s
 
     return () => {
       cancelled = true;
-      window.clearTimeout(fallbackTimer);
+      timers.forEach((t) => window.clearTimeout(t));
       playerRef.current?.destroy();
       playerRef.current = null;
       frame.replaceChildren();
     };
-  }, [id]);
+  }, [id, isIOS]);
 
   // Track progress, and stop just before the end so YouTube's end screen of
   // suggested videos never appears.
@@ -191,9 +220,19 @@ export default function CleanYouTubePlayer({ id, title }: { id: string; title: s
   }, [paused]);
 
   useEffect(() => {
-    const onChange = () => setFullscreen(document.fullscreenElement === shellRef.current);
+    const onChange = () => {
+      const isFull = document.fullscreenElement === shellRef.current;
+      setFullscreen(isFull);
+      if (!isFull) lockableOrientation()?.unlock?.();
+    };
     document.addEventListener("fullscreenchange", onChange);
-    return () => document.removeEventListener("fullscreenchange", onChange);
+    const media = window.matchMedia("(orientation: portrait)");
+    const onOrientation = () => setPortrait(media.matches);
+    media.addEventListener("change", onOrientation);
+    return () => {
+      document.removeEventListener("fullscreenchange", onChange);
+      media.removeEventListener("change", onOrientation);
+    };
   }, []);
 
   const togglePlay = useCallback(() => {
@@ -216,9 +255,26 @@ export default function CleanYouTubePlayer({ id, title }: { id: string; title: s
   }, [muted]);
 
   const toggleFullscreen = useCallback(() => {
-    if (document.fullscreenElement) document.exitFullscreen();
-    else shellRef.current?.requestFullscreen();
-  }, []);
+    if (expanded) {
+      setExpanded(false);
+    } else if (document.fullscreenElement) {
+      document.exitFullscreen();
+    } else if (!canFullscreen || !shellRef.current) {
+      setExpanded(true);
+    } else {
+      shellRef.current.requestFullscreen().then(
+        // On Android, turn a landscape video sideways to fill the screen.
+        () => {
+          if (ratio > 1)
+            lockableOrientation()
+              ?.lock?.("landscape")
+              .catch(() => {});
+        },
+        // Refused (some embedded browsers): fill the screen ourselves instead.
+        () => setExpanded(true),
+      );
+    }
+  }, [canFullscreen, ratio, expanded]);
 
   const seek = useCallback((t: number) => {
     playerRef.current?.seekTo(t, true);
@@ -231,6 +287,12 @@ export default function CleanYouTubePlayer({ id, title }: { id: string; title: s
       const target = e.target as HTMLElement;
       if (target.closest("input, textarea")) return;
       const key = e.key.toLowerCase();
+      if (key === "escape" && expanded) {
+        // Leave the filled screen without closing the video.
+        e.stopPropagation();
+        setExpanded(false);
+        return;
+      }
       if (key === "k" || (key === " " && !target.closest("button"))) {
         e.preventDefault();
         togglePlay();
@@ -240,13 +302,15 @@ export default function CleanYouTubePlayer({ id, title }: { id: string; title: s
         seek(Math.min(Math.max(t + (key === "arrowright" ? 5 : -5), 0), duration));
       } else if (key === "m") {
         toggleMute();
-      } else if (key === "f" && canFullscreen) {
+      } else if (key === "f") {
         toggleFullscreen();
       }
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [togglePlay, toggleMute, toggleFullscreen, seek, duration, canFullscreen]);
+    // Capture on the document so Escape is handled before the popup's own
+    // Escape-to-close listener on the window.
+    document.addEventListener("keydown", onKeyDown, true);
+    return () => document.removeEventListener("keydown", onKeyDown, true);
+  }, [togglePlay, toggleMute, toggleFullscreen, seek, duration, expanded]);
 
   // Controls fade out while playing and come back on movement.
   const showControls = useCallback(() => {
@@ -257,169 +321,188 @@ export default function CleanYouTubePlayer({ id, title }: { id: string; title: s
   useEffect(() => () => window.clearTimeout(hideTimer.current), []);
 
   const controlsShown = paused || controlsVisible;
+  const full = fullscreen || expanded;
+  // Filling a portrait phone screen with a landscape video: turn the player
+  // sideways, so it fills the screen once the phone is turned.
+  const rotate = expanded && portrait && ratio > 1;
+  // The area the video fits into, and the video's width within it.
+  const [areaW, areaH] = rotate ? ["100dvh", "100dvw"] : ["100vw", "100dvh"];
+  const fitWidth = `min(${areaW}, calc(${areaH} * ${ratio.toFixed(4)}))`;
   const progress = duration ? (time / duration) * 100 : 0;
 
   return (
     <div
       ref={shellRef}
       onPointerMove={showControls}
-      className={`h-full w-full bg-black ${fullscreen ? "flex items-center justify-center" : ""} ${
-        controlsShown ? "" : "cursor-none"
-      }`}
+      className={`bg-black ${
+        full ? "fixed inset-0 z-[70] flex items-center justify-center" : "h-full w-full"
+      } ${controlsShown ? "" : "cursor-none"}`}
     >
       <div
-        className="relative w-full overflow-hidden"
-        style={{
-          aspectRatio: ratio,
-          ...(fullscreen ? { width: `min(100vw, ${(ratio * 100).toFixed(2)}vh)` } : {}),
-        }}
+        className={full ? "flex shrink-0 items-center justify-center" : "contents"}
+        style={
+          full
+            ? { width: areaW, height: areaH, transform: rotate ? "rotate(90deg)" : undefined }
+            : undefined
+        }
       >
         <div
-          ref={frameRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-[-100%] h-[300%] [&>iframe]:h-full [&>iframe]:w-full"
-        />
-
-        {/* Poster until the first frame plays, so no YouTube UI flashes. */}
-        {!started && (
-          <img
-            src={youtubeThumb(id)}
-            onError={handleThumbFallback}
-            alt=""
-            className="absolute inset-0 h-full w-full object-cover"
+          className="relative w-full overflow-hidden"
+          style={{ aspectRatio: ratio, ...(full ? { width: fitWidth } : {}) }}
+        >
+          <div
+            ref={frameRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-[-100%] h-[300%] [&>iframe]:h-full [&>iframe]:w-full"
           />
-        )}
 
-        {/* Click anywhere on the picture to play or pause. */}
-        <button
-          type="button"
-          onClick={() => {
-            togglePlay();
-            showControls();
-          }}
-          aria-label={paused ? `Play ${title}` : `Pause ${title}`}
-          className="absolute inset-0 flex items-center justify-center"
-        >
-          {paused && (
-            <span className="flex h-16 w-16 items-center justify-center rounded-full border border-white/80 bg-black/30 text-white backdrop-blur-sm">
-              <svg
-                width="16"
-                height="18"
-                viewBox="0 0 14 16"
-                fill="currentColor"
-                aria-hidden="true"
-                className="ml-1"
-              >
-                <path d="M0 0L14 8L0 16V0Z" />
-              </svg>
-            </span>
+          {/* Poster until the first frame plays, so no YouTube UI flashes. */}
+          {!started && (
+            <img
+              src={youtubeThumb(id)}
+              onError={handleThumbFallback}
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover"
+            />
           )}
-        </button>
 
-        {started && muted && (
+          {/* Click anywhere on the picture to play or pause. */}
           <button
             type="button"
-            onClick={toggleMute}
-            className="absolute top-3 left-3 flex items-center gap-2 rounded-full bg-black/60 px-3.5 py-2 text-[10px] font-bold tracking-[2px] text-white backdrop-blur-sm transition-colors hover:text-[#ffd964]"
+            onClick={() => {
+              togglePlay();
+              showControls();
+            }}
+            aria-label={paused ? `Play ${title}` : `Pause ${title}`}
+            className="absolute inset-0 flex items-center justify-center"
           >
-            <SoundIcon muted />
-            TAP FOR SOUND
-          </button>
-        )}
-
-        <div
-          className={`absolute inset-x-0 bottom-0 flex items-center gap-4 bg-gradient-to-t from-black/80 to-transparent px-4 pt-10 pb-3 text-white transition-opacity duration-300 ${
-            controlsShown ? "opacity-100" : "pointer-events-none opacity-0"
-          }`}
-        >
-          <button
-            type="button"
-            onClick={togglePlay}
-            aria-label={paused ? "Play" : "Pause"}
-            className="transition-colors hover:text-[#ffd964]"
-          >
-            {paused ? (
-              <svg
-                width="13"
-                height="15"
-                viewBox="0 0 14 16"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <path d="M0 0L14 8L0 16V0Z" />
-              </svg>
-            ) : (
-              <svg
-                width="13"
-                height="15"
-                viewBox="0 0 14 16"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <path d="M1 0h4v16H1zM9 0h4v16H9z" />
-              </svg>
+            {paused && (
+              <span className="flex h-16 w-16 items-center justify-center rounded-full border border-white/80 bg-black/30 text-white backdrop-blur-sm">
+                <svg
+                  width="16"
+                  height="18"
+                  viewBox="0 0 14 16"
+                  fill="currentColor"
+                  aria-hidden="true"
+                  className="ml-1"
+                >
+                  <path d="M0 0L14 8L0 16V0Z" />
+                </svg>
+              </span>
             )}
           </button>
 
-          <div className="relative h-1 flex-1">
-            <div className="absolute inset-0 rounded-full bg-white/25" />
-            <div
-              className="absolute inset-y-0 left-0 rounded-full bg-[#ffd964]"
-              style={{ width: `${progress}%` }}
-            />
-            <input
-              type="range"
-              min={0}
-              max={duration || 0}
-              step={0.1}
-              value={time}
-              onChange={(e) => seek(Number(e.target.value))}
-              aria-label="Seek"
-              className="absolute inset-x-0 -top-2 h-5 w-full cursor-pointer opacity-0"
-            />
-          </div>
-
-          <span className="shrink-0 text-[11px] font-bold tracking-[1px] text-white/80 tabular-nums">
-            {formatTime(time)} / {formatTime(duration)}
-          </span>
-
-          <button
-            type="button"
-            onClick={toggleMute}
-            aria-label={muted ? "Unmute" : "Mute"}
-            className="transition-colors hover:text-[#ffd964]"
-          >
-            <SoundIcon muted={muted} />
-          </button>
-
-          {canFullscreen && (
+          {started && muted && (
             <button
               type="button"
-              onClick={toggleFullscreen}
-              aria-label={fullscreen ? "Exit fullscreen" : "Fullscreen"}
-              className="transition-colors hover:text-[#ffd964]"
+              onClick={toggleMute}
+              className="absolute top-3 left-3 flex items-center gap-2 rounded-full bg-black/60 px-3.5 py-2 text-[10px] font-bold tracking-[2px] text-white backdrop-blur-sm transition-colors hover:text-[#ffd964]"
             >
-              <svg
-                width="15"
-                height="15"
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                aria-hidden="true"
-              >
-                {fullscreen ? (
-                  <path d="M6 1v5H1M10 1v5h5M6 15v-5H1M10 15v-5h5" />
-                ) : (
-                  <path d="M1 6V1h5M15 6V1h-5M1 10v5h5M15 10v5h-5" />
-                )}
-              </svg>
+              <SoundIcon muted />
+              TAP FOR SOUND
             </button>
           )}
+
+          <div
+            className={`absolute inset-x-0 bottom-0 flex items-center gap-4 bg-gradient-to-t from-black/80 to-transparent px-4 pt-10 pb-3 text-white transition-opacity duration-300 ${
+              controlsShown ? "opacity-100" : "pointer-events-none opacity-0"
+            }`}
+          >
+            <button
+              type="button"
+              onClick={togglePlay}
+              aria-label={paused ? "Play" : "Pause"}
+              className="transition-colors hover:text-[#ffd964]"
+            >
+              {paused ? (
+                <svg
+                  width="13"
+                  height="15"
+                  viewBox="0 0 14 16"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M0 0L14 8L0 16V0Z" />
+                </svg>
+              ) : (
+                <svg
+                  width="13"
+                  height="15"
+                  viewBox="0 0 14 16"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M1 0h4v16H1zM9 0h4v16H9z" />
+                </svg>
+              )}
+            </button>
+
+            <div className="relative h-1 flex-1">
+              <div className="absolute inset-0 rounded-full bg-white/25" />
+              <div
+                className="absolute inset-y-0 left-0 rounded-full bg-[#ffd964]"
+                style={{ width: `${progress}%` }}
+              />
+              <input
+                type="range"
+                min={0}
+                max={duration || 0}
+                step={0.1}
+                value={time}
+                onChange={(e) => seek(Number(e.target.value))}
+                aria-label="Seek"
+                className="absolute inset-x-0 -top-2 h-5 w-full cursor-pointer opacity-0"
+              />
+            </div>
+
+            <span className="shrink-0 text-[11px] font-bold tracking-[1px] text-white/80 tabular-nums">
+              {formatTime(time)} / {formatTime(duration)}
+            </span>
+
+            <button
+              type="button"
+              onClick={toggleMute}
+              aria-label={muted ? "Unmute" : "Mute"}
+              className="transition-colors hover:text-[#ffd964]"
+            >
+              <SoundIcon muted={muted} />
+            </button>
+
+            {
+              <button
+                type="button"
+                onClick={toggleFullscreen}
+                aria-label={full ? "Exit fullscreen" : "Fullscreen"}
+                className="transition-colors hover:text-[#ffd964]"
+              >
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  aria-hidden="true"
+                >
+                  {full ? (
+                    <path d="M6 1v5H1M10 1v5h5M6 15v-5H1M10 15v-5h5" />
+                  ) : (
+                    <path d="M1 6V1h5M15 6V1h-5M1 10v5h5M15 10v5h-5" />
+                  )}
+                </svg>
+              </button>
+            }
+          </div>
         </div>
       </div>
     </div>
   );
+}
+
+// Screen orientation lock (Android, in fullscreen). Not in every TS DOM lib.
+function lockableOrientation() {
+  return screen.orientation as
+    (ScreenOrientation & { lock?: (o: string) => Promise<void>; unlock?: () => void }) | undefined;
 }
 
 function SoundIcon({ muted }: { muted: boolean }) {
