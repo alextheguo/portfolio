@@ -6,7 +6,7 @@ import { useVideoLightbox } from "@/components/VideoLightboxProvider";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { useTeaserPlayback } from "@/components/useTeaserPlayback";
-import { WORK, type WorkItem } from "@/data/work";
+import { WORK, workVideo, type WorkItem } from "@/data/work";
 
 const ORDER: WorkItem["category"][] = ["COMMERCIAL", "NARRATIVE", "ACTING"];
 
@@ -60,7 +60,7 @@ export default function CategoryPage({ category }: { category: WorkItem["categor
               onPointerLeave={(e) => e.pointerType !== "touch" && stop()}
               onFocus={() => activate(i)}
               onBlur={stop}
-              onClick={() => openVideo({ src: w.id, title: w.name, type: "youtube" })}
+              onClick={() => openVideo(workVideo(w))}
               className={`group text-left ${featured ? "sm:col-span-2" : ""}`}
             >
               <div

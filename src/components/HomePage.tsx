@@ -9,7 +9,7 @@ import InDevelopment from "@/components/InDevelopment";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { useTeaserPlayback } from "@/components/useTeaserPlayback";
-import { WORK } from "@/data/work";
+import { WORK, workVideo } from "@/data/work";
 
 const CATEGORIES = (["COMMERCIAL", "NARRATIVE", "ACTING"] as const).map((c) => ({
   label: c,
@@ -128,7 +128,7 @@ export default function HomePage() {
                   type="button"
                   onPointerEnter={(e) => e.pointerType !== "touch" && activate(i)}
                   onFocus={() => activate(i)}
-                  onClick={() => openVideo({ src: w.id, title: w.name, type: "youtube" })}
+                  onClick={() => openVideo(workVideo(w))}
                   className="group flex w-full items-baseline gap-4 text-left"
                 >
                   <span

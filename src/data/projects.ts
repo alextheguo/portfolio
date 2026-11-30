@@ -4,6 +4,8 @@ export type Project = {
   id: string;
   title: string;
   description?: string;
+  // Alexander's roles on the project, shown beside the video when it opens.
+  credits?: string[];
 };
 
 // Newest first.
@@ -18,6 +20,7 @@ export const COMMERCIAL: Project[] = [
     id: "M5K1yRy69hs",
     title: "“Grandma’s Birthday”",
     description: "1.5+ million views across socials in less than 24 hours.",
+    credits: ["Writer / Creative", "Director", "Editor", "VFX Supervisor"],
   },
   {
     id: "NQYnhVdDC2I",

@@ -6,6 +6,7 @@ export type WorkItem = {
   client?: string;
   category: "COMMERCIAL" | "NARRATIVE" | "ACTING";
   description?: string;
+  credits?: string[];
   // Short muted clip played behind the title (public/teasers/<id>.mp4).
   teaser: string;
 };
@@ -25,12 +26,14 @@ const ITEMS: Omit<WorkItem, "teaser">[] = [
     ...split(p.title),
     category: "COMMERCIAL" as const,
     description: p.description,
+    credits: p.credits,
   })),
   ...NARRATIVE.map((p) => ({
     id: p.id,
     ...split(p.title),
     category: "NARRATIVE" as const,
     description: p.description,
+    credits: p.credits,
   })),
   { id: ACTING.dramatic.id, name: ACTING.dramatic.title, category: "ACTING" as const },
   { id: ACTING.comedic.id, name: ACTING.comedic.title, category: "ACTING" as const },
@@ -40,3 +43,17 @@ export const WORK: WorkItem[] = ITEMS.map((w) => ({ ...w, teaser: `/teasers/${w.
 
 export const EMAIL = "alextheguo@gmail.com";
 export const INSTAGRAM = "https://www.instagram.com/alextheguo/";
+
+// What the video popup shows for a project: the player plus its details panel.
+export function workVideo(w: WorkItem) {
+  return {
+    src: w.id,
+    title: w.name,
+    type: "youtube" as const,
+    details: {
+      label: w.client ?? w.category,
+      description: w.description,
+      credits: w.credits,
+    },
+  };
+}
